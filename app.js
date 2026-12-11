@@ -59,6 +59,7 @@ function ir(v,x){(PANT[v]||inicio)(x)}
 const WA=()=>window.SimpleWebAuthnBrowser;
 async function conHuella(){const op=await api("/api/huella/opciones",{});return await WA().startAuthentication({optionsJSON:op})}
 // Pide el PIN (o la huella) y llama a hacer({pin}|{huella}). Si el servidor lo rechaza, deja intentar de nuevo.
+function confirmarTexto(){return window.confirm("¿Tiene el visto bueno del abogado? Al encender, las SGUSD de todos los usuarios se crearán en Polygon (red real).")}
 function pedirFactor(titulo,hacer){
  let v="";const d=document.createElement("div");d.className="velo";
  d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(titulo)}"><div style="text-align:center">${ic("lock",'style="width:30px;height:30px;color:var(--az)"')}<h2 style="margin-top:6px">${esc(titulo)}</h2><p class="ts peq">Escriba su PIN de 6 números</p></div>
@@ -387,6 +388,7 @@ async function superadmin(){if(!admin())return inicio();
  ${sup?`<h3 style="margin-top:18px">Bitácora de seguridad</h3>
  ${bi.length?bi.slice(0,8).map(x=>`<div class="mov"><span class="burbuja b-az">${ic("lock")}</span><div class="q"><b>${esc(x.accion)}</b><small>${esc(x.detalle)}</small><br><small>#${x.n} · ${esc(fecha(x.creado))} · ${esc(x.actor)} · sello ${esc(String(x.sello).slice(0,10))}…</small></div></div>`).join(""):'<p class="ts">Aún no hay registros.</p>'}
  <div class="fila" style="margin-top:10px"><button class="btn sec" id="bVerif">${ic("shield")} Verificar bitácora</button><button class="btn sec" id="bAnc">${ic("globe")} Sellar en Polygon</button></div>${A.ve&&A.ve.billetera?`<p class="ts peq" style="margin-top:8px;word-break:break-all">Billetera de sellos: <a href="${RED.base}/address/${esc(A.ve.billetera)}" target="_blank" rel="noopener">${esc(A.ve.billetera)}</a> <button class="btn sec" id="bCopB" style="width:auto;min-height:32px;padding:2px 10px;display:inline-flex">Copiar</button>${A.ve.tx?` · <a href="${esc(A.ve.enlace)}">último sello</a>`:""}</p>`:""}`:""}</div>
+ ${sup?`<div class="card" id="zCadena"><h3>Moneda en Polygon</h3><p class="ts peq">Consultando…</p></div>`:""}
  <div class="card"><h3>Usuarios</h3>${us.map(u=>`<div class="mov">${av(u.nombre)}<div class="q"><b>${esc(u.nombre)}</b><small>${esc(u.email)} · <span class="num">${f2(u.saldo)}</span> SGUSD</small><br><span class="chip ${u.congelada?"no":"ok"}">${u.congelada?"Congelada":u.rol==="usuario"?"Activa":u.rol}</span></div>${sup&&u.email!==S.u.email?`<button class="btn sec" data-cong="${esc(u.email)}" data-v="${u.congelada?0:1}" style="width:auto;min-height:44px;padding:8px 12px">${u.congelada?"Descongelar":"Congelar"}</button>`:""}</div>`).join("")}</div>
  <p class="peq" style="margin-top:10px">${RED.contrato?`<a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon: ${esc(RED.contrato.slice(0,10))}…</a>`:sup?`<button class="btn sec" id="bMoneda" style="width:auto">${ic("globe")} Publicar la moneda en Polygon</button>`:""}</p></div>`);
  $("#bSal").onclick=salir;
@@ -399,6 +401,12 @@ async function superadmin(){if(!admin())return inicio();
  $("#bDep").onclick=()=>formTesoreria("dep");$("#bRev").onclick=()=>formTesoreria("rev");
  $("#bVerif").onclick=()=>ocupado($("#bVerif"),async()=>{const v=await api("/api/admin/bitacora/verificar");aviso(v.integra?`✓ Bitácora íntegra: ${v.registros} registros sin alterar`:`⚠ ALERTA: el registro #${v.registro} fue alterado`)});
  if($("#bCopB"))$("#bCopB").onclick=async()=>{try{await navigator.clipboard.writeText(A.ve.billetera);aviso("Dirección copiada")}catch(e){aviso(A.ve.billetera)}};
+ if($("#zCadena"))api("/api/admin/cadena").then(c=>{const z=$("#zCadena");if(!z)return;z.innerHTML=`<h3>Moneda en Polygon <span class="chip ${c.activa?"ok":"no"}">${c.activa?"Encendida":"Apagada"}</span></h3>
+ <p class="ts peq">${c.activa?"Cada recarga crea SGUSD en Polygon y cada retiro los destruye; el total en Polygon se iguala al de la app cada 10 minutos.":"Los saldos viven solo en la app. Encender solo con el visto bueno del abogado."}</p>
+ <div class="mov"><div class="q"><b>En la app</b><small>${esc(c.objetivo)} SGUSD</small></div><div class="q"><b>En Polygon</b><small>${c.suministro==null?"—":esc(c.suministro)+" SGUSD"}</small></div></div>
+ ${c.pendiente?`<p class="ts peq">Ajuste en curso: <a href="${RED.base}/tx/${esc(c.pendiente)}" target="_blank" rel="noopener">ver</a></p>`:""}
+ <button class="btn ${c.activa?"sec":""}" id="bCadena" style="margin-top:10px">${c.activa?"Apagar moneda en Polygon":"Encender moneda en Polygon"}</button>`;
+ $("#bCadena").onclick=()=>{if(!c.activa&&!confirmarTexto())return;pedirFactor(c.activa?"Apagar moneda en Polygon":"Encender moneda en Polygon",async f=>{const r=await api("/api/admin/cadena",{activar:!c.activa,...f});aviso(r.activa?"Encendida · "+(r.estado||""):"Apagada");superadmin()})}}).catch(e=>{const z=$("#zCadena");if(z)z.innerHTML='<h3>Moneda en Polygon</h3><p class="ts peq">'+esc(e.message)+'</p>'});
  if($("#bMoneda"))$("#bMoneda").onclick=()=>pedirFactor("Publicar la moneda en Polygon",async f=>{const r=await api("/api/admin/contrato",f);RED.contrato=r.contrato;aviso("Moneda publicada en Polygon");superadmin()});
  $("#bAnc").onclick=()=>ocupado($("#bAnc"),async()=>{const a=await api("/api/admin/anclar",{});if(a.tx){aviso("Sello publicado en Polygon");window.open(RED.base+"/tx/"+a.tx,"_blank","noopener")}else aviso(a.motivo||"Nada nuevo que sellar")});
 }

@@ -105,15 +105,15 @@ function bienvenida(){ver(`
  <header class="bcab"><div class="envol">
   <div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div>
   <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a></nav>
-  <div class="bacc"><button id="bInst" class="bl" style="display:none">${ic("dl")} Instalar</button><button class="bp" data-ir="registro">Abrir cuenta</button></div>
+  <div class="bacc"><button id="bInst" class="bl" style="display:none">${ic("dl")} Instalar</button><button class="bp" data-ir="registro">Crear billetera</button></div>
  </div></header>
 
  <section class="bhero"><div class="envol bgrid">
   <div class="btexto">
    <div class="bceja">Billetera digital en dólares</div>
-   <h1>Sus dólares digitales, <b>claros, seguros y siempre a la mano.</b></h1>
-   <p>Guarde, envíe y reciba dólares digitales (SGUSD) desde el celular o el computador. Cada operación se confirma con su PIN o su huella y queda registrada.</p>
-   <div class="bbtns"><button class="btn" data-ir="registro">Abrir mi cuenta gratis</button><a class="btn sec" href="#sComo">Ver cómo funciona</a></div>
+   <h1>Su billetera digital <b>en dólares.</b></h1>
+   <p>Guarde, envíe y reciba dólares digitales (SGUSD), respaldados 1 a 1, desde el celular o el computador. Cada operación se confirma con su PIN o su huella y queda sellada en la red Polygon.</p>
+   <div class="bbtns"><button class="btn" data-ir="registro">Crear mi billetera gratis</button><a class="btn sec" href="#sComo">Ver cómo funciona</a></div>
    <ul class="bchecks"><li>${ic("check")} Sin cuota de manejo</li><li>${ic("check")} Recargue con PSE, Nequi o tarjeta</li><li>${ic("check")} Atención personalizada</li></ul>
   </div>
   <div class="bacceso" id="zonaIngreso">
@@ -121,7 +121,7 @@ function bienvenida(){ver(`
    <label for="lc">Correo</label><input id="lc" type="email" autocomplete="username" placeholder="su@correo.com">
    <label for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password">
    <button class="btn" id="bEntrar" style="margin-top:16px">Ingresar</button>
-   <p class="bnota">¿No tiene cuenta? <a href="#" data-ir="registro">Ábrala en 2 minutos</a></p>
+   <p class="bnota">¿No tiene billetera? <a href="#" data-ir="registro">Créela en 2 minutos</a></p>
    <div class="bsello">${ic("shield")}<span>Conexión cifrada · Su PIN nunca viaja ni se guarda en este equipo</span></div>
   </div>
  </div></section>
@@ -134,10 +134,10 @@ function bienvenida(){ver(`
  </div></section>
 
  <section class="bsec" id="sProd"><div class="envol">
-  <div class="bceja">Productos</div><h2>Todo lo que necesita, <b>en una sola cuenta</b></h2>
+  <div class="bceja">Productos</div><h2>Todo lo que necesita, <b>en una sola billetera</b></h2>
   <div class="bg4">
    <div class="bcard"><span class="bico">${ic("plus")}</span><h3>Recargar</h3><p>Con Bold (PSE, Nequi o tarjeta) se acredita solo. También por llave Bre-B o en efectivo en la oficina.</p></div>
-   <div class="bcard"><span class="bico">${ic("send")}</span><h3>Enviar</h3><p>A otra cuenta SGUSD con el correo o el celular. Llega en segundos, a cualquier hora.</p></div>
+   <div class="bcard"><span class="bico">${ic("send")}</span><h3>Enviar</h3><p>A otra billetera SGUSD con el correo o el celular. Llega en segundos, a cualquier hora.</p></div>
    <div class="bcard"><span class="bico">${ic("qr")}</span><h3>Recibir</h3><p>Comparta su código QR o sus datos y reciba pagos de clientes y familiares.</p></div>
    <div class="bcard"><span class="bico">${ic("bank")}</span><h3>Retirar</h3><p>Pase su saldo a su cuenta bancaria en pesos. Usted sigue el estado en la app.</p></div>
   </div>
@@ -155,16 +155,16 @@ function bienvenida(){ver(`
  <section class="bsec" id="sComo"><div class="envol">
   <div class="bceja">Cómo funciona</div><h2>Empiece en <b>tres pasos</b></h2>
   <div class="bg3">
-   <div class="bpaso"><span>1</span><h3>Abra su cuenta</h3><p>Con su nombre, correo, celular, una contraseña y un PIN de 6 dígitos.</p></div>
+   <div class="bpaso"><span>1</span><h3>Cree su billetera</h3><p>Con su nombre, correo, celular, una contraseña y un PIN de 6 dígitos.</p></div>
    <div class="bpaso"><span>2</span><h3>Recargue</h3><p>Desde $1.000 por PSE, Nequi o tarjeta. Cada 4.000 pesos equivalen a 1 SGUSD.</p></div>
    <div class="bpaso"><span>3</span><h3>Use su saldo</h3><p>Envíe, reciba o retire cuando quiera, confirmando con su PIN o su huella.</p></div>
   </div>
  </div></section>
 
  <section class="bsec suave" id="sSeg"><div class="envol bdos">
-  <div><div class="bceja">Seguridad</div><h2>Su dinero se mueve <b>solo con su permiso</b></h2><p class="bts">Así cuidamos cada cuenta:</p></div>
+  <div><div class="bceja">Seguridad</div><h2>Su dinero se mueve <b>solo con su permiso</b></h2><p class="bts">Así cuidamos cada billetera:</p></div>
   <div class="blista">
-   <div>${ic("lock")}<p><b>PIN o huella en cada operación.</b> Después de varios intentos fallidos la cuenta se bloquea por un tiempo.</p></div>
+   <div>${ic("lock")}<p><b>PIN o huella en cada operación.</b> Después de varios intentos fallidos la billetera se bloquea por un tiempo.</p></div>
    <div>${ic("doc")}<p><b>Bitácora que no se puede alterar.</b> Cada movimiento queda encadenado y sellado en la red Polygon.</p><p id="zTransp" class="peq" style="margin-top:6px"></p></div>
    <div>${ic("chart")}<p><b>Cuentas cuadradas.</b> El sistema compara a diario el dinero recibido con el saldo de todos los clientes.</p></div>
    <div>${ic("user")}<p><b>Personas reales detrás.</b> Las recargas por transferencia o efectivo las revisa y aprueba un administrador.</p></div>
@@ -178,7 +178,7 @@ function bienvenida(){ver(`
  <footer class="bpie"><div class="envol bpg">
   <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
   <div><b>Contacto</b><p><a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a></p><p class="peq"><a href="#" id="bSocios">Acceso socios</a></p></div>
-  <div><b>Cuenta</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Abrir cuenta</a><br><a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
+  <div><b>Billetera</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Crear billetera</a><br><a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
  </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>
 </div>`);
  document.body.classList.add("ancho");
@@ -193,7 +193,7 @@ function bienvenida(){ver(`
 
 /* ---------- Inicio ---------- */
 const mas=m=>m.entrada;
-const titulo=m=>({envio:m.entrada?"Recibido de "+(m.de||""):"Envío a "+(m.para||""),deposito:"Depósito"+(m.medio?" · "+m.medio:""),retencion:"Retiro en proceso",retiro:"Retiro pagado al banco · "+f2(m.monto)+" SGUSD",liberacion:"Retiro devuelto",reversion:"Reversión · "+(m.medio||"")})[m.tipo]||m.tipo;
+const titulo=m=>({envio:m.entrada?"Recibido de "+(m.de||""):"Envío a "+(m.para||""),deposito:"Recarga"+(m.medio?" · "+m.medio:""),retencion:"Retiro en proceso",retiro:"Retiro pagado al banco · "+f2(m.monto)+" SGUSD",liberacion:"Retiro devuelto",reversion:"Reversión · "+(m.medio||"")})[m.tipo]||m.tipo;
 const valorMov=m=>m.tipo==="retiro"?0:Number(m.monto)+(m.entrada?0:Number(m.comision||0));
 function filaMov(m){const s=mas(m);const i={envio:s?"down":"up",deposito:"plus",retencion:"bank",retiro:"bank",liberacion:"down",reversion:"up"}[m.tipo]||"doc";
  return `<div class="mov"><span class="burbuja ${s?"b-mas":"b-menos"}">${ic(i)}</span><div class="q"><b>${esc(titulo(m))}</b><small>${esc(fecha(m.fecha))}${m.nota?" · "+esc(m.nota):""}</small></div><div class="m num ${s?"mas":""}">${m.tipo==="retiro"?'<span class="chip ok">Pagado</span>':oculto?"••••":(s?"+":"−")+f2(valorMov(m))}</div></div>`}
@@ -207,7 +207,7 @@ async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.s
  ${admin()?`<button class="redondo" data-ir="superadmin" aria-label="Panel de control">${ic("chart")}</button>`:""}
  <button class="redondo" data-ir="notif" aria-label="Solicitudes">${ic("bell")}${pend.length?'<span class="punto"></span>':""}</button></div>
 <div class="cont" style="padding-top:8px">
- ${u.congelada?'<div class="aviso"><b>Su cuenta está congelada.</b> Escríbanos a contacto@skynetgenesis.com.</div>':""}
+ ${u.congelada?'<div class="aviso"><b>Su billetera está congelada.</b> Escríbanos a contacto@skynetgenesis.com.</div>':""}
  ${tarjetaHTML(u.nombre,saldo,true)}
  ${ret>0?`<p class="ts peq" style="text-align:center">${f2(ret)} SGUSD retenidos por retiros en proceso</p>`:""}
  <div class="acc"><button data-a="recargar"><span class="bola">${ic("plus")}</span>Recargar</button><button data-a="enviar"><span class="bola">${ic("send")}</span>Enviar</button><button data-a="recibir"><span class="bola">${ic("qr")}</span>Recibir</button><button data-a="retirar"><span class="bola">${ic("bank")}</span>Retirar</button></div>
@@ -216,7 +216,7 @@ async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.s
   ${S.mov.length?S.mov.slice(0,4).map(filaMov).join(""):'<p class="ts">Aún no tiene movimientos.</p>'}</div>
 </div>`,"inicio");
  $("#bOjo").onclick=()=>{oculto=!oculto;inicio()};
- $$("[data-a]").forEach(b=>b.onclick=()=>{if(b.dataset.a!=="recibir"&&u.congelada)return aviso("Su cuenta está congelada");ir(b.dataset.a)});
+ $$("[data-a]").forEach(b=>b.onclick=()=>{if(b.dataset.a!=="recibir"&&u.congelada)return aviso("Su billetera está congelada");ir(b.dataset.a)});
 }
 async function refrescar(){try{await cargar()}catch(e){aviso(e.message)}}
 
@@ -372,7 +372,7 @@ function registro(){ver(barra("Crear billetera","bienvenida")+`<div class="cont"
   if(!/^\d{6}$/.test($("#rq").value))throw new Error("El PIN debe tener 6 números");
   const r=await api("/api/registro",{nombre:$("#rn").value.trim(),email,celular:cel,pais:$("#rp").value,clave,pin:$("#rq").value,acepta:$("#rac").checked});
   const l=await api("/api/login",{email,clave});ponerToken(l.token);await cargar();
-  exito("¡Billetera creada!",r.usuario.codigo,[["Titular",r.usuario.nombre],["Correo",email],["Tipo de cuenta",r.usuario.rol==="superadmin"?"Superadministrador":"Usuario"]],r.usuario.rol==="superadmin"?"superadmin":"inicio")});
+  exito("¡Billetera creada!",r.usuario.codigo,[["Titular",r.usuario.nombre],["Correo",email],["Tipo de usuario",r.usuario.rol==="superadmin"?"Superadministrador":"Usuario"]],r.usuario.rol==="superadmin"?"superadmin":"inicio")});
 }
 
 /* ---------- Superadministrador ---------- */

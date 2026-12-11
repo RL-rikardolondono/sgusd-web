@@ -42,7 +42,13 @@ function ver(h,tab){
   ${[["inicio","home","Inicio"],["actividad","list","Actividad"],["enviar","send","Enviar"],["recibir","qr","Recibir"],["perfil","user","Perfil"]].map(([v,i,t])=>`<button data-ir="${v}" class="${v===tab?"on":""} ${v==="enviar"?"centro":""}"><span>${ic(i)}</span><span>${t}</span></button>`).join("")}</nav>`:"");
  window.scrollTo(0,0);
  $$("[data-ir]").forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+ ojitos();
 }
+// Ojito para ver u ocultar lo escrito en contraseñas y PIN
+function ojitos(){$$('#app input[type="password"]').forEach(i=>{if(i.dataset.ojo)return;i.dataset.ojo=1;
+ const w=document.createElement("div");w.className="conojo";i.parentNode.insertBefore(w,i);w.appendChild(i);
+ const b=document.createElement("button");b.type="button";b.className="verclave";b.setAttribute("aria-label","Mostrar");b.innerHTML=ic("eye");w.appendChild(b);
+ b.onclick=()=>{const v=i.type==="password";i.type=v?"text":"password";b.innerHTML=ic(v?"eyeoff":"eye");b.setAttribute("aria-label",v?"Ocultar":"Mostrar");i.focus()}})}
 const PANT={};
 function ir(v,x){(PANT[v]||inicio)(x)}
 

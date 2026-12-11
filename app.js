@@ -38,6 +38,7 @@ const barra=(tit,vol)=>`<div class="top"><button class="redondo" data-ir="${vol}
 async function ocupado(btn,fn){const t=btn.innerHTML;btn.disabled=true;btn.textContent="Procesando…";try{await fn()}catch(e){aviso(e.message)}finally{if(document.body.contains(btn)){btn.disabled=false;btn.innerHTML=t}}}
 
 function ver(h,tab){
+ document.body.classList.remove("ancho");
  $("#app").innerHTML=h+(tab?`<nav class="nav">
   ${[["inicio","home","Inicio"],["actividad","list","Actividad"],["enviar","send","Enviar"],["recibir","qr","Recibir"],["perfil","user","Perfil"]].map(([v,i,t])=>`<button data-ir="${v}" class="${v===tab?"on":""} ${v==="enviar"?"centro":""}"><span>${ic(i)}</span><span>${t}</span></button>`).join("")}</nav>`:"");
  window.scrollTo(0,0);
@@ -88,38 +89,91 @@ function tarjetaHTML(nombre,saldo,ojo){
  <div class="inf"><span>${esc(nombre)}</span><span class="num">${oculto?"≈ ••••":"≈ "+cop(saldo*TASA)}</span></div></div>`;
 }
 
-/* ---------- Bienvenida ---------- */
+/* ---------- Bienvenida (portal estilo banco, 10 dic 2026) ---------- */
 function bienvenida(){ver(`
-<div class="portal">
- <div class="pbar"><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital</small></span></div><div style="display:flex;gap:8px"><button id="bInst" style="display:none">${ic("dl",'style="width:16px;height:16px;vertical-align:-3px"')} Instalar</button><button id="bIng">Ingresar</button></div></div>
- <div class="phero"><div class="ceja">Banca digital en dólares</div>
-  <h1 class="serif">Su patrimonio en dólares, <b>protegido</b> y <b>a su alcance.</b></h1>
-  <p>Guarde, envíe y reciba dólares digitales en cualquier país, con el respaldo de SkyNet Genesis y la tecnología de Polygon.</p>
-  <div class="pbtns"><button class="btn claro" data-ir="registro">Abrir mi cuenta</button><button class="btn linea" id="bIng2">Ingresar</button></div>
-  <div class="billetera" aria-label="Billetera con las tarjetas Classic, Gold, Platinum y Black">
+<div class="banco">
+ <div class="aviso-top"><div class="envol">${ic("shield")} Versión de prueba · SKYNETGENESIS S.A.S. · NIT 902115017-1 · Santa Marta, Colombia</div></div>
+ <header class="bcab"><div class="envol">
+  <div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div>
+  <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a></nav>
+  <div class="bacc"><button id="bInst" class="bl" style="display:none">${ic("dl")} Instalar</button><button class="bp" data-ir="registro">Abrir cuenta</button></div>
+ </div></header>
+
+ <section class="bhero"><div class="envol bgrid">
+  <div class="btexto">
+   <div class="bceja">Billetera digital en dólares</div>
+   <h1>Sus dólares digitales, <b>claros, seguros y siempre a la mano.</b></h1>
+   <p>Guarde, envíe y reciba dólares digitales (SGUSD) desde el celular o el computador. Cada operación se confirma con su PIN o su huella y queda registrada.</p>
+   <div class="bbtns"><button class="btn" data-ir="registro">Abrir mi cuenta gratis</button><a class="btn sec" href="#sComo">Ver cómo funciona</a></div>
+   <ul class="bchecks"><li>${ic("check")} Sin cuota de manejo</li><li>${ic("check")} Recargue con PSE, Nequi o tarjeta</li><li>${ic("check")} Atención en Santa Marta</li></ul>
+  </div>
+  <div class="bacceso" id="zonaIngreso">
+   <h2>${ic("lock")} Ingreso seguro</h2>
+   <label for="lc">Correo</label><input id="lc" type="email" autocomplete="username" placeholder="su@correo.com">
+   <label for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password">
+   <button class="btn" id="bEntrar" style="margin-top:16px">Ingresar</button>
+   <p class="bnota">¿No tiene cuenta? <a href="#" data-ir="registro">Ábrala en 2 minutos</a></p>
+   <div class="bsello">${ic("shield")}<span>Conexión cifrada · Su PIN nunca viaja ni se guarda en este equipo</span></div>
+  </div>
+ </div></section>
+
+ <section class="bfranja"><div class="envol bf4">
+  <div>${ic("lock")}<b>PIN y huella</b><small>en cada operación</small></div>
+  <div>${ic("globe")}<b>Registro público</b><small>sellado en Polygon</small></div>
+  <div>${ic("bank")}<b>Empresa colombiana</b><small>NIT 902115017-1</small></div>
+  <div>${ic("help")}<b>Soporte humano</b><small>contacto@skynetgenesis.com</small></div>
+ </div></section>
+
+ <section class="bsec" id="sProd"><div class="envol">
+  <div class="bceja">Productos</div><h2>Todo lo que necesita, <b>en una sola cuenta</b></h2>
+  <div class="bg4">
+   <div class="bcard"><span class="bico">${ic("plus")}</span><h3>Recargar</h3><p>Con Bold (PSE, Nequi o tarjeta) se acredita solo. También por llave Bre-B o en efectivo en la oficina.</p></div>
+   <div class="bcard"><span class="bico">${ic("send")}</span><h3>Enviar</h3><p>A otra cuenta SGUSD con el correo o el celular. Llega en segundos, a cualquier hora.</p></div>
+   <div class="bcard"><span class="bico">${ic("qr")}</span><h3>Recibir</h3><p>Comparta su código QR o sus datos y reciba pagos de clientes y familiares.</p></div>
+   <div class="bcard"><span class="bico">${ic("bank")}</span><h3>Retirar</h3><p>Pase su saldo a su cuenta bancaria en pesos. Usted sigue el estado en la app.</p></div>
+  </div>
+ </div></section>
+
+ <section class="bsec suave"><div class="envol bdos">
+  <div><div class="bceja">Tarjetas</div><h2>Una tarjeta para cada <b>etapa de su patrimonio</b></h2><p class="bts">Su tarjeta virtual sube de nivel según el saldo que maneje. No tiene costo.</p>
+   <ul class="bniv">${NIVELES.map((x,i)=>`<li><span class="mini" style="${fondo(x.n)}"></span><b>${x.n}</b><small>${i<3?"desde "+f2(x.d).replace(",00",""):"desde 1.000.000"} SGUSD</small></li>`).join("")}</ul></div>
+  <div class="billetera" aria-label="Tarjetas Classic, Gold, Platinum y Black">
    ${NIVELES.map((x,i)=>`<div class="c" style="${fondo(x.n)};top:${i*44}px;z-index:${i+1};animation-delay:${.15*i}s"><div class="sup"><span>SGUSD</span><span class="nivel">${x.n.toUpperCase()}</span></div><span class="num4">•••• ${["4821","7302","1958","0007"][i]}</span></div>`).join("")}
    <div class="bolsillo"><span>SKYNET GENESIS</span></div>
   </div>
- </div>
- <div class="cred"><div><b>1 a 1</b><small>Cada SGUSD respaldado por un dólar</small></div><div><b>24/7</b><small>Envíos en segundos, todos los días</small></div><div><b>4 niveles</b><small>Classic, Gold, Platinum y Black</small></div><div><b>Pública</b><small>Moneda verificable en Polygon</small></div></div>
-</div>
-<div class="seccion"><div class="ceja" style="color:var(--az)">Tarjetas</div><h2 class="serif">Una tarjeta para cada <b>etapa de su patrimonio</b></h2><p class="ts">Su tarjeta sube de nivel automáticamente según el saldo que maneje.</p>
- <div class="niv4">${NIVELES.map((x,i)=>`<div><div class="t" style="${fondo(x.n)}"><span>SGUSD</span><span style="letter-spacing:.16em">${x.n.toUpperCase()}</span></div><small><b style="color:var(--tx)">${x.n}</b> · ${i<3?"desde "+f2(x.d).replace(",00",""):"desde 1.000.000"} SGUSD</small></div>`).join("")}</div></div>
-<div class="seccion"><div class="ceja" style="color:var(--az)">Seguridad</div><h2 class="serif">Protección de <b>nivel bancario</b></h2>
- <div class="card" style="margin-top:14px">
-  <div class="seg"><span class="burbuja b-az">${ic("shield")}</span><div><b>Reserva 1 a 1</b><br><small class="ts">Los dólares que respaldan su saldo se guardan aparte del dinero de la empresa.</small></div></div>
-  <div class="seg"><span class="burbuja b-az">${ic("user")}</span><div><b>Identidad verificada</b><br><small class="ts">Cada cliente se valida con documento y rostro para evitar fraudes.</small></div></div>
-  <div class="seg"><span class="burbuja b-az">${ic("lock")}</span><div><b>PIN y huella en cada operación</b><br><small class="ts">Nadie mueve su dinero sin su confirmación.</small></div></div>
-  <div class="seg"><span class="burbuja b-az">${ic("globe")}</span><div><b>Registro público e inalterable</b><br><small class="ts"><a href="https://amoy.polygonscan.com/token/${CONTRATO}">Vea la moneda en Polygon</a> · <a href="#" id="bAncla">Vea el último sello</a></small></div></div>
- </div></div>
-<div class="seccion" id="zonaIngreso"><div class="card"><h2 class="serif">Ingresar</h2>
-  <label for="lc">Correo</label><input id="lc" type="email" autocomplete="username" placeholder="su@correo.com">
-  <label for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password">
-  <div style="margin-top:16px"><button class="btn" id="bEntrar">Ingresar</button></div>
-  <div style="margin-top:10px"><button class="btn sec" data-ir="registro">Abrir mi cuenta gratis</button></div></div></div>
-<div class="pie"><b>SkyNet Genesis S.A.S.</b> · NIT 902115017-1 · Santa Marta, Colombia · contacto@skynetgenesis.com<br>
- Versión de prueba en la red Polygon Amoy. El Dólar SkyNet Genesis (SGUSD) aún no se ofrece al público ni mueve dinero real. SkyNet Genesis no es un banco; antes del lanzamiento la operación será revisada por abogados y auditores.</div>`);
- const alIngreso=()=>$("#zonaIngreso").scrollIntoView({behavior:"smooth"});$("#bIng").onclick=alIngreso;$("#bIng2").onclick=alIngreso;
+ </div></section>
+
+ <section class="bsec" id="sComo"><div class="envol">
+  <div class="bceja">Cómo funciona</div><h2>Empiece en <b>tres pasos</b></h2>
+  <div class="bg3">
+   <div class="bpaso"><span>1</span><h3>Abra su cuenta</h3><p>Con su nombre, correo, celular, una contraseña y un PIN de 6 dígitos.</p></div>
+   <div class="bpaso"><span>2</span><h3>Recargue</h3><p>Desde $1.000 por PSE, Nequi o tarjeta. Cada 4.000 pesos equivalen a 1 SGUSD.</p></div>
+   <div class="bpaso"><span>3</span><h3>Use su saldo</h3><p>Envíe, reciba o retire cuando quiera, confirmando con su PIN o su huella.</p></div>
+  </div>
+ </div></section>
+
+ <section class="bsec suave" id="sSeg"><div class="envol bdos">
+  <div><div class="bceja">Seguridad</div><h2>Su dinero se mueve <b>solo con su permiso</b></h2><p class="bts">Así cuidamos cada cuenta:</p></div>
+  <div class="blista">
+   <div>${ic("lock")}<p><b>PIN o huella en cada operación.</b> Después de varios intentos fallidos la cuenta se bloquea por un tiempo.</p></div>
+   <div>${ic("doc")}<p><b>Bitácora que no se puede alterar.</b> Cada movimiento queda encadenado y sellado en la red Polygon. <a href="#" id="bAncla">Ver el último sello</a></p></div>
+   <div>${ic("chart")}<p><b>Cuentas cuadradas.</b> El sistema compara a diario el dinero recibido con el saldo de todos los clientes.</p></div>
+   <div>${ic("user")}<p><b>Personas reales detrás.</b> Las recargas por transferencia o efectivo las revisa y aprueba un administrador.</p></div>
+  </div>
+ </div></section>
+
+ <section class="bsec" id="sAyuda"><div class="envol">
+  <div class="baviso">${ic("help")}<div><b>Información importante</b><p>El Dólar SkyNet Genesis está en etapa de prueba en la red Polygon Amoy. SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera, y el saldo no está cubierto por el seguro de depósitos (Fogafín). Antes del lanzamiento al público, la operación será revisada por abogados y auditores.</p></div></div>
+ </div></section>
+
+ <footer class="bpie"><div class="envol bpg">
+  <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
+  <div><b>Contacto</b><p>Calle 22 No. 18-18<br>Santa Marta, Magdalena<br><a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a></p></div>
+  <div><b>Cuenta</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Abrir cuenta</a><br><a href="https://amoy.polygonscan.com/token/${CONTRATO}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
+ </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Versión de prueba</div></footer>
+</div>`);
+ document.body.classList.add("ancho");
+ $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
  const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():superadmin()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
  $("#bAncla").onclick=async e=>{e.preventDefault();try{const a=await api("/api/verificacion");if(a.enlace)window.open(a.enlace,"_blank","noopener");else aviso("Aún no hay sellos publicados")}catch(x){aviso(x.message)}};

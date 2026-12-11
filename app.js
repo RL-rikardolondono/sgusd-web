@@ -248,7 +248,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   <span class="chip ${u.verificado?"ok":""}">${u.verificado?ic("check",'style="width:14px;height:14px"')+" Identidad verificada":"Verificación de identidad pendiente"}</span></div>
  <div class="card niveles"><h3>Niveles de tarjeta</h3><p class="ts peq">Su tarjeta sube de nivel según el saldo que maneje.</p>${NIVELES.map((x,i)=>`<div class="mov"><span class="mini" style="${fondo(x.n)}"></span><div class="q"><b>${x.n}</b>${x===nivel(saldo)?' <span class="chip ok">Su nivel</span>':""}<br><small>${i<3?"Desde "+f2(x.d)+" hasta "+f2(NIVELES[i+1].d-0.01):"Desde "+f2(x.d)} SGUSD · Límite ${x.lim}</small></div></div>`).join("")}</div>
  <div class="card">
-  <div class="opc"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>PIN de seguridad</b><br><small class="ts">Se pide en cada envío y retiro</small></span><span class="chip ok">Activo</span></div>
+  <button class="opc" id="bPin"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>Cambiar PIN</b><br><small class="ts">Se pide en cada envío y retiro</small></span>${ic("chev")}</button>
   <button class="opc" id="bHuella"><span class="burbuja b-az">${ic("finger")}</span><span class="q"><b>Huella o rostro</b><br><small class="ts">Registre este dispositivo para confirmar sin PIN</small></span>${ic("chev")}</button>
  </div>
  <div class="card">
@@ -256,12 +256,23 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   <a class="opc" style="text-decoration:none;color:inherit" href="mailto:contacto@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">contacto@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
   <a class="opc" style="text-decoration:none;color:inherit" href="https://amoy.polygonscan.com/token/${CONTRATO}"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>La moneda en Polygon</b><br><small class="ts">Contrato público y verificable</small></span>${ic("chev")}</a>
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
- </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.3 · red de prueba</p></div>`,"perfil");
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.4 · red de prueba</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
+ $("#bPin").onclick=cambiarPin;
  $("#bHuella").onclick=async()=>{if(!WA()||!window.PublicKeyCredential)return aviso("Este navegador no permite huella");
   try{const op=await api("/api/huella/registro/opciones",{});const resp=await WA().startRegistration({optionsJSON:op});
    pedirFactor("Confirme con su PIN",async f=>{if(!f.pin)throw new Error("Para registrar la huella use su PIN");await api("/api/huella/registro/verificar",{respuesta:resp,pin:f.pin});aviso("Huella registrada en este dispositivo")})}
   catch(e){aviso(e.name==="NotAllowedError"?"Registro cancelado":e.name==="InvalidStateError"?"Este dispositivo ya está registrado":e.message)}};
+}
+function cambiarPin(){ver(barra("Cambiar PIN","perfil")+`<div class="cont"><div class="card">
+ <p class="ts">Por seguridad le pedimos su contraseña y su PIN actual.</p>
+ <label for="cpk">Contraseña</label><input id="cpk" type="password" autocomplete="current-password">
+ <label for="cpa">PIN actual</label><input id="cpa" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+ <label for="cpn">PIN nuevo (6 números)</label><input id="cpn" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+ <label for="cpr">Repita el PIN nuevo</label><input id="cpr" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+ </div><button class="btn" id="bCp">Cambiar PIN</button></div>`);
+ $("#bCp").onclick=()=>ocupado($("#bCp"),async()=>{const n=$("#cpn").value;if(!/^\d{6}$/.test(n))throw new Error("El PIN nuevo debe tener 6 números");if(n!==$("#cpr").value)throw new Error("Los PIN nuevos no coinciden");
+  await api("/api/pin",{clave:$("#cpk").value,pin:$("#cpa").value,pin_nuevo:n});exito("PIN cambiado","✓",[["Cuenta",S.u.email],["Desde ahora","Use su PIN nuevo en cada operación"]],"perfil")});
 }
 function salir(){ponerToken(null);S={token:null,u:null,mov:[],sol:[]};bienvenida()}
 
@@ -269,7 +280,7 @@ function salir(){ponerToken(null);S={token:null,u:null,mov:[],sol:[]};bienvenida
 function registro(){ver(barra("Crear billetera","bienvenida")+`<div class="cont"><div class="card">
  <label for="rn">Nombre completo</label><input id="rn" autocomplete="name" maxlength="80">
  <label for="rc">Correo</label><input id="rc" type="email" autocomplete="email" maxlength="120">
- <label for="rt">Celular (solo números)</label><input id="rt" inputmode="tel" autocomplete="tel" maxlength="16">
+ <label for="rt">Celular</label><input id="rt" inputmode="tel" autocomplete="tel" maxlength="16">
  <label for="rp">País</label><select id="rp">${["Colombia","México","Panamá","Perú","Ecuador","España","Estados Unidos","Otro"].map(p=>`<option>${p}</option>`).join("")}</select>
  <label for="rk">Contraseña (mínimo 10 caracteres)</label><input id="rk" type="password" autocomplete="new-password">
  <label for="rq">PIN de 6 números para confirmar operaciones</label><input id="rq" type="password" inputmode="numeric" maxlength="6" autocomplete="off">

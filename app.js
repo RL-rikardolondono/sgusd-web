@@ -165,7 +165,7 @@ function bienvenida(){ver(`
   <div><div class="bceja">Seguridad</div><h2>Su dinero se mueve <b>solo con su permiso</b></h2><p class="bts">Así cuidamos cada cuenta:</p></div>
   <div class="blista">
    <div>${ic("lock")}<p><b>PIN o huella en cada operación.</b> Después de varios intentos fallidos la cuenta se bloquea por un tiempo.</p></div>
-   <div>${ic("doc")}<p><b>Bitácora que no se puede alterar.</b> Cada movimiento queda encadenado y sellado en la red Polygon. <a href="#" id="bAncla">Ver el último sello</a></p></div>
+   <div>${ic("doc")}<p><b>Bitácora que no se puede alterar.</b> Cada movimiento queda encadenado y sellado en la red Polygon. <a href="#" id="bAncla">Ver el último sello</a> · <a href="#" id="bResPub">Ver la reserva pública</a></p></div>
    <div>${ic("chart")}<p><b>Cuentas cuadradas.</b> El sistema compara a diario el dinero recibido con el saldo de todos los clientes.</p></div>
    <div>${ic("user")}<p><b>Personas reales detrás.</b> Las recargas por transferencia o efectivo las revisa y aprueba un administrador.</p></div>
   </div>
@@ -185,6 +185,7 @@ function bienvenida(){ver(`
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
  const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():superadmin()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
+ $("#bResPub").onclick=e=>{e.preventDefault();reservaPublica("bienvenida")};
  $("#bAncla").onclick=async e=>{e.preventDefault();try{const a=await api("/api/verificacion");if(a.enlace)window.open(a.enlace,"_blank","noopener");else aviso("Aún no hay sellos publicados")}catch(x){aviso(x.message)}};
  montarInstalar();
 }
@@ -334,7 +335,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   <a class="opc" style="text-decoration:none;color:inherit" href="mailto:contacto@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">contacto@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
   <a class="opc" style="text-decoration:none;color:inherit" href="${urlMoneda()}" target="_blank" rel="noopener"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>La moneda en Polygon</b><br><small class="ts">Contrato público y verificable</small></span>${ic("chev")}</a>
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
- </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.7</p></div>`,"perfil");
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.8</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
  $("#bPin").onclick=cambiarPin;
  if($("#selMon"))$("#selMon").onchange=e=>{MON=e.target.value;try{localStorage.setItem("sgusd-moneda",MON)}catch(x){}aviso("Moneda: "+NOMBRES_MON[MON])};
@@ -379,12 +380,15 @@ const MOTIVOS=["Corrección de un depósito equivocado","Devolución del dinero 
 let A={};
 async function superadmin(){if(!admin())return inicio();
  try{const sup=S.u.rol==="superadmin";const [r,us,so,bi,ve]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]}),api("/api/verificacion").catch(()=>({}))]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup,ve};if(ve&&ve.explorador)RED={base:ve.explorador,contrato:ve.contrato||null}}catch(e){return aviso(e.message)}
- const {r,us,so,bi,sup}=A,e=Number(r.circulacion)+Number(r.comisiones),res=Number(r.reserva),cob=e?Math.min(res/e,1):1,pct=e?Math.round(res/e*1000)/10:100;
+ const {r,us,so,bi,sup}=A,e=Number(r.circulacion)+Number(r.comisiones),res=Math.min(Number(r.reserva),Number(r.reserva_cert??r.reserva)),cob=e?Math.min(res/e,1):1,pct=e?Math.round(res/e*1000)/10:100;
  ver(`<div class="top"><div class="esp"><small class="ts">SkyNet Genesis</small><h1 style="margin:0">Panel de control</h1></div><button class="redondo" data-ir="inicio" aria-label="Mi billetera">${ic("home")}</button><button class="redondo" id="bSal" aria-label="Salir">${ic("out")}</button></div><div class="cont">
  <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(r.circulacion)}</b></div><div class="ancho"><small>Reserva en dólares</small><b class="num">${f2(r.reserva)}</b></div><div><small>Comisiones ganadas</small><b class="num" style="color:var(--ok)">${f2(r.comisiones)}</b></div><div><small>Usuarios</small><b class="num">${r.usuarios}</b></div></div>
  <div class="card"><div class="anillo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--sv)" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="${r.respaldada?"var(--ok)":"var(--mal)"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${264*cob} 264" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${pct}%</text></svg>
   <div><h3>Respaldo 1 a 1</h3>${r.respaldada?'<span class="chip ok">✓ Respaldada</span><p class="ts peq" style="margin-top:6px">La reserva cubre todo el dinero de los usuarios y las comisiones.</p>':'<span class="chip no">⚠ Falta respaldo</span><p class="ts peq" style="margin-top:6px">La reserva no alcanza. Revise de inmediato.</p>'}</div></div>
   <button class="btn sec" id="bConc" style="margin-top:10px">${ic("check")} Conciliar libro contable</button></div>
+ ${sup?`<div class="card"><h3>${ic("bank",'style="vertical-align:-5px;color:var(--azc)"')} Reserva certificada</h3><p class="ts peq">Dinero real fuera de la app (banco o USDC), con su extracto. Nadie puede acreditar SGUSD por encima de esta cifra; las recargas con Bold la suben solas.</p>
+  <div class="det"><span>Reserva certificada</span><b class="num">${f2(r.reserva_cert||0)} USD</b></div><div class="det"><span>Soporte</span><b>${esc(r.reserva_cert_soporte||"—")}</b></div><div class="det"><span>Actualizada</span><b>${r.reserva_cert_fecha?esc(fecha(r.reserva_cert_fecha)):"—"}</b></div><div class="det"><span>Espacio para acreditar</span><b class="num">${f2(Math.max(Number(r.reserva_cert||0)-e,0))} SGUSD</b></div>
+  <div class="fila" style="margin-top:10px"><button class="btn sec" id="bCert">Actualizar con extracto</button><button class="btn sec" id="bPub">${ic("globe")} Ver página pública</button></div></div>`:""}
  ${sup?`<div class="card"><h3>Seguridad</h3><p class="ts">${r.pausa?"El servicio está <b>en pausa</b>: nadie puede mover dinero.":"El servicio funciona con normalidad."}</p><button class="btn ${r.pausa?"ok":"peligro"}" id="bPausa">${r.pausa?"Reanudar el servicio":"Pausa de emergencia"}</button></div>`:""}
  <div class="card"><h3>${ic("bank",'style="vertical-align:-5px;color:var(--azc)"')} Tesorería</h3><p class="ts peq">Cada movimiento exige soporte, su PIN o huella, y queda en una bitácora sellada que no se puede borrar ni modificar.</p>
  <h3 style="margin-top:12px">Solicitudes por resolver <span class="chip ${so.length?"no":"ok"}">${so.length}</span></h3>
@@ -398,6 +402,7 @@ async function superadmin(){if(!admin())return inicio();
  <p class="peq" style="margin-top:10px">${RED.contrato?`<a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon: ${esc(RED.contrato.slice(0,10))}…</a>`:sup?`<button class="btn sec" id="bMoneda" style="width:auto">${ic("globe")} Publicar la moneda en Polygon</button>`:""}</p></div>`);
  $("#bSal").onclick=salir;
  $("#bConc").onclick=()=>ocupado($("#bConc"),async()=>{const c=await api("/api/admin/conciliar");aviso(c.cuadra?"✓ El libro contable cuadra":"⚠ Descuadre: "+c.errores.join("; "))});
+ if($("#bCert"))$("#bCert").onclick=()=>formCert();if($("#bPub"))$("#bPub").onclick=()=>reservaPublica("superadmin");
  if(!sup){$("#bDep").onclick=()=>formTesoreria("dep");return}
  $("#bPausa").onclick=()=>pedirFactor(r.pausa?"Reanudar servicio":"Pausa de emergencia",async f=>{await api("/api/admin/pausa",{activar:!r.pausa,...f});aviso(r.pausa?"Servicio reanudado":"Servicio en pausa");superadmin()});
  $$("[data-cong]").forEach(b=>b.onclick=()=>pedirFactor(b.dataset.v==="1"?"Congelar cuenta":"Descongelar cuenta",async f=>{await api("/api/admin/congelar",{email:b.dataset.cong,congelar:b.dataset.v==="1",...f});aviso("Listo");superadmin()}));
@@ -452,7 +457,39 @@ function formTesoreria(tipo){const dep=tipo==="dep",us=A.us||[];
     exito(r.pendiente?"Depósito enviado para aprobación":dep?"Depósito realizado":"Saldo revertido",`${dep?"+":"−"}${f2(m)} SGUSD`,[["Usuario",u.nombre],[dep?"Medio":"Motivo",med],["Soporte",ref],["Nº de operación",r.codigo]],"superadmin")})}};
 }
 
-Object.assign(PANT,{bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin});
+function formCert(){const r=A.r||{},e=Number(r.circulacion||0)+Number(r.comisiones||0);
+ ver(barra("Reserva certificada","superadmin")+`<div class="cont"><div class="card"><p class="ts">Escriba el total de dinero real que respalda las SGUSD, tal como aparece en el extracto bancario o certificado. No puede ser menor a lo que ya circula (${f2(e)}).</p>
+ <label for="cm">Reserva total en dólares</label><input id="cm" class="num" type="number" inputmode="decimal" min="0.01" step="0.01">
+ <label for="cs">Soporte: banco, número de extracto o certificado y fecha (obligatorio)</label><input id="cs" maxlength="120" placeholder="Ej.: Bancolombia, extracto 12345, 11 dic 2026">
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--tx)"><input id="cchk" type="checkbox" style="width:auto;min-height:0;margin-top:4px">Confirmo que ese dinero existe a nombre de SkyNet Genesis y que guardo el extracto.</label>
+ </div><button class="btn" id="bCs">Revisar</button></div>`);
+ $("#bCs").onclick=()=>{const m=Math.round(Number($("#cm").value)*100)/100,sop=$("#cs").value.trim();
+  if(!(m>0))return aviso("Escriba una cantidad válida");if(m<e-1e-9)return aviso("No puede ser menor a lo que circula");if(sop.length<5)return aviso("Escriba el soporte");if(!$("#cchk").checked)return aviso("Debe marcar la confirmación");
+  ver(barra("Confirmar","superadmin")+`<div class="cont"><div class="card"><h2>Reserva certificada: ${f2(m)} USD</h2><div class="det"><span>Antes</span><b class="num">${f2(r.reserva_cert||0)}</b></div><div class="det"><span>Soporte</span><b>${esc(sop)}</b></div>
+   <label for="crep">Para evitar errores, escriba otra vez la cantidad</label><input id="crep" class="num" type="number" inputmode="decimal" step="0.01"></div>
+   <div class="fila"><button class="btn sec" id="bNo">← Corregir</button><button class="btn" id="bSi">Confirmar con PIN</button></div></div>`);
+  $("#bNo").onclick=formCert;
+  $("#bSi").onclick=()=>{const rep=$("#crep").value;if(Math.round(Number(rep)*100)/100!==m)return aviso("La cantidad no coincide");
+   pedirFactor("Actualizar reserva",async f=>{await api("/api/admin/reserva-cert",{monto:m.toFixed(2),cantidad_repetida:Number(rep).toFixed(2),soporte:sop,confirmo:true,...f});aviso("Reserva certificada actualizada");superadmin()})}};
+}
+// Página pública: cualquiera puede ver que cada SGUSD tiene su dólar
+async function reservaPublica(volver){const v=volver||(S.u?(admin()?"superadmin":"inicio"):"bienvenida");
+ ver(barra("Reserva pública",v)+`<div class="cont"><div class="card"><p class="ts">Consultando…</p></div></div>`);
+ let x;try{x=await api("/api/reserva")}catch(e){return aviso(e.message)}
+ const p=x.polygon||{},cob=Math.min(x.cobertura,999);
+ $("#app .cont").innerHTML=`<div class="card"><h2 style="margin-top:0">Cada SGUSD tiene su dólar</h2><p class="ts">SKYNETGENESIS S.A.S. · NIT 902115017-1. Esta página muestra, en vivo, lo que circula y el dinero real que lo respalda.</p>
+ <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(x.circulacion)}</b></div><div class="ancho"><small>Reserva certificada (USD)</small><b class="num">${f2(x.reserva)}</b></div></div>
+ <p style="margin-top:12px">${x.respaldada?`<span class="chip ok">✓ Respaldo ${cob}%</span>`:`<span class="chip no">⚠ Respaldo ${cob}%</span>`}</p>
+ <div class="det"><span>Soporte de la reserva</span><b>${esc(x.soporte||"—")}</b></div><div class="det"><span>Última actualización</span><b>${x.fecha?esc(fecha(x.fecha)):"—"}</b></div></div>
+ <div class="card"><h3>Verifíquelo usted mismo en Polygon</h3>
+ <div class="det"><span>SGUSD en la red Polygon</span><b class="num">${p.activa?(p.total==null?"—":f2(p.total)):"No emitida"}</b></div>
+ ${p.enlace?`<p class="peq"><a href="${esc(p.enlace)}" target="_blank" rel="noopener">Ver la moneda en Polygonscan</a></p>`:""}
+ ${x.sello?`<div class="det"><span>Último sello de la bitácora</span><b>${esc(fecha(x.sello.fecha))}</b></div><p class="peq"><a href="${esc(x.sello.enlace)}" target="_blank" rel="noopener">Ver el sello en Polygonscan</a></p>`:""}
+ <p class="ts peq">La bitácora de movimientos está encadenada y sellada en Polygon: nadie puede alterarla sin que se note.</p></div>
+ <p class="ts peq" style="margin-top:10px">SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera de Colombia. Consultado: ${esc(fecha(x.actualizado))}</p>`;
+}
+
+Object.assign(PANT,{bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica});
 
 /* ---------- Instalar en el PC o celular ---------- */
 let evInst=null;
@@ -473,6 +510,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  if(ok){try{const x=await fetch(API+"/api/tasas").then(r=>r.json());if(x&&x.cop){TASAS=x;TASA=x.cop;TASAS.monedas.COP=x.cop}}catch(e){}}
  if(ok){try{const v=await fetch(API+"/api/verificacion").then(r=>r.json());RED={base:v.explorador||RED.base,contrato:v.contrato||null}}catch(e){}}
  if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
+ if(new URLSearchParams(location.search).has("reserva")||location.hash==="#reserva")return reservaPublica("bienvenida");
  const refBold=new URLSearchParams(location.search).get("bold-order-id");
  if(S.token){try{await cargar();if(refBold){inicio();return volverDeBold(refBold)}return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}
  if(refBold){try{await fetch(API+"/api/bold/volver?ref="+encodeURIComponent(refBold))}catch(e){}}

@@ -101,7 +101,7 @@ function tarjetaHTML(nombre,saldo,ojo){
 /* ---------- Bienvenida (portal estilo banco, 10 dic 2026) ---------- */
 function bienvenida(){ver(`
 <div class="banco">
- <div class="aviso-top"><div class="envol">${ic("shield")} SKYNETGENESIS S.A.S. · NIT 902115017-1 · Santa Marta, Colombia</div></div>
+ <div class="aviso-top"><div class="envol">${ic("shield")} SKYNETGENESIS S.A.S. · NIT 902115017-1 · Colombia</div></div>
  <header class="bcab"><div class="envol">
   <div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div>
   <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a></nav>
@@ -114,7 +114,7 @@ function bienvenida(){ver(`
    <h1>Sus dólares digitales, <b>claros, seguros y siempre a la mano.</b></h1>
    <p>Guarde, envíe y reciba dólares digitales (SGUSD) desde el celular o el computador. Cada operación se confirma con su PIN o su huella y queda registrada.</p>
    <div class="bbtns"><button class="btn" data-ir="registro">Abrir mi cuenta gratis</button><a class="btn sec" href="#sComo">Ver cómo funciona</a></div>
-   <ul class="bchecks"><li>${ic("check")} Sin cuota de manejo</li><li>${ic("check")} Recargue con PSE, Nequi o tarjeta</li><li>${ic("check")} Atención en Santa Marta</li></ul>
+   <ul class="bchecks"><li>${ic("check")} Sin cuota de manejo</li><li>${ic("check")} Recargue con PSE, Nequi o tarjeta</li><li>${ic("check")} Atención personalizada</li></ul>
   </div>
   <div class="bacceso" id="zonaIngreso">
    <h2>${ic("lock")} Ingreso seguro</h2>
@@ -165,19 +165,19 @@ function bienvenida(){ver(`
   <div><div class="bceja">Seguridad</div><h2>Su dinero se mueve <b>solo con su permiso</b></h2><p class="bts">Así cuidamos cada cuenta:</p></div>
   <div class="blista">
    <div>${ic("lock")}<p><b>PIN o huella en cada operación.</b> Después de varios intentos fallidos la cuenta se bloquea por un tiempo.</p></div>
-   <div>${ic("doc")}<p><b>Bitácora que no se puede alterar.</b> Cada movimiento queda encadenado y sellado en la red Polygon. <a href="#" id="bAncla">Ver el último sello</a> · <a href="#" id="bResPub">Ver la reserva pública</a></p></div>
+   <div>${ic("doc")}<p><b>Bitácora que no se puede alterar.</b> Cada movimiento queda encadenado y sellado en la red Polygon.</p></div>
    <div>${ic("chart")}<p><b>Cuentas cuadradas.</b> El sistema compara a diario el dinero recibido con el saldo de todos los clientes.</p></div>
    <div>${ic("user")}<p><b>Personas reales detrás.</b> Las recargas por transferencia o efectivo las revisa y aprueba un administrador.</p></div>
   </div>
  </div></section>
 
  <section class="bsec" id="sAyuda"><div class="envol">
-  <div class="baviso">${ic("help")}<div><b>Información importante</b><p>SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera, y el saldo no está cubierto por el seguro de depósitos (Fogafín). Antes del lanzamiento al público, la operación será revisada por abogados y auditores.</p></div></div>
+  <div class="baviso">${ic("help")}<div><b>Información importante</b><p>SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera, y el saldo no está cubierto por el seguro de depósitos (Fogafín).</p></div></div>
  </div></section>
 
  <footer class="bpie"><div class="envol bpg">
   <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
-  <div><b>Contacto</b><p>Calle 22 No. 18-18<br>Santa Marta, Magdalena<br><a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a></p></div>
+  <div><b>Contacto</b><p><a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a></p></div>
   <div><b>Cuenta</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Abrir cuenta</a><br><a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
  </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>
 </div>`);
@@ -185,8 +185,7 @@ function bienvenida(){ver(`
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
  const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():superadmin()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
- $("#bResPub").onclick=e=>{e.preventDefault();reservaPublica("bienvenida")};
- $("#bAncla").onclick=async e=>{e.preventDefault();try{const a=await api("/api/verificacion");if(a.enlace)window.open(a.enlace,"_blank","noopener");else aviso("Aún no hay sellos publicados")}catch(x){aviso(x.message)}};
+  
  montarInstalar();
 }
 
@@ -261,7 +260,7 @@ function recargar(){let met="Bold";ver(barra("Recargar saldo","inicio")+`<div cl
  <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Fuente</span><b>${esc(TASAS.fuente||"")}${TASAS.fecha?" · "+esc(TASAS.fecha):""}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
  <div class="card" id="zBold" style="margin-top:12px"><h3>Pago en línea con Bold</h3><p class="ts peq">Pague con tarjeta débito o crédito, PSE o Nequi. Su saldo se acredita solo apenas Bold confirme el pago. Valores en miles exactos, de $1.000 a $9.999.000.</p></div>
  <div class="card" id="zCons" style="display:none;margin-top:12px"><h3>¿Dónde transferir?</h3><div class="det"><span>Titular</span><b>SKYNETGENESIS S.A.S.</b></div><div class="det"><span>NIT</span><b>902115017-1</b></div><div class="det"><span>Llave Bre-B (cuenta Bold)</span><b>@boldsgs5017</b></div><p class="ts peq" style="margin-top:8px">Transfiera desde su banco o Nequi a esta llave y escriba abajo el número de la transferencia.</p></div>
- <div class="card" id="zEfec" style="display:none;margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">En la oficina de SkyNet Genesis: Calle 22 No. 18-18, Santa Marta. Pida su recibo de caja y escriba abajo su número.</p></div>
+ <div class="card" id="zEfec" style="display:none;margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">Coordine la entrega escribiendo a contacto@skynetgenesis.com. Pida su recibo de caja y escriba abajo su número.</p></div>
  <div id="zRef" style="display:none"><label for="pref">Número de recibo o de transferencia</label><input id="pref" maxlength="60" placeholder="Ej. Recibo 0458 o transferencia 99812">
  <p class="ts peq">Un administrador revisa el comprobante y acredita su saldo. Verá el estado en sus solicitudes.</p></div>
  <button class="btn" id="bPag">${ic("lock")} Pagar con Bold</button>
@@ -388,7 +387,7 @@ async function superadmin(){if(!admin())return inicio();
   <button class="btn sec" id="bConc" style="margin-top:10px">${ic("check")} Conciliar libro contable</button></div>
  ${sup?`<div class="card"><h3>${ic("bank",'style="vertical-align:-5px;color:var(--azc)"')} Reserva certificada</h3><p class="ts peq">Dinero real fuera de la app (banco o USDC), con su extracto. Nadie puede acreditar SGUSD por encima de esta cifra; las recargas con Bold la suben solas.</p>
   <div class="det"><span>Reserva certificada</span><b class="num">${f2(r.reserva_cert||0)} USD</b></div><div class="det"><span>Soporte</span><b>${esc(r.reserva_cert_soporte||"—")}</b></div><div class="det"><span>Actualizada</span><b>${r.reserva_cert_fecha?esc(fecha(r.reserva_cert_fecha)):"—"}</b></div><div class="det"><span>Espacio para acreditar</span><b class="num">${f2(Math.max(Number(r.reserva_cert||0)-e,0))} SGUSD</b></div>
-  <div class="fila" style="margin-top:10px"><button class="btn sec" id="bCert">Actualizar con extracto</button><button class="btn sec" id="bPub">${ic("globe")} Ver página pública</button></div></div>`:""}
+  <div class="fila" style="margin-top:10px"><button class="btn sec" id="bCert">Actualizar con extracto</button><button class="btn sec" id="bPub">${ic("shield")} Ver informe de reserva</button></div></div>`:""}
  ${sup?`<div class="card"><h3>Seguridad</h3><p class="ts">${r.pausa?"El servicio está <b>en pausa</b>: nadie puede mover dinero.":"El servicio funciona con normalidad."}</p><button class="btn ${r.pausa?"ok":"peligro"}" id="bPausa">${r.pausa?"Reanudar el servicio":"Pausa de emergencia"}</button></div>`:""}
  <div class="card"><h3>${ic("bank",'style="vertical-align:-5px;color:var(--azc)"')} Tesorería</h3><p class="ts peq">Cada movimiento exige soporte, su PIN o huella, y queda en una bitácora sellada que no se puede borrar ni modificar.</p>
  <h3 style="margin-top:12px">Solicitudes por resolver <span class="chip ${so.length?"no":"ok"}">${so.length}</span></h3>
@@ -474,10 +473,10 @@ function formCert(){const r=A.r||{},e=Number(r.circulacion||0)+Number(r.comision
 }
 // Página pública: cualquiera puede ver que cada SGUSD tiene su dólar
 async function reservaPublica(volver){const v=volver||(S.u?(admin()?"superadmin":"inicio"):"bienvenida");
- ver(barra("Reserva pública",v)+`<div class="cont"><div class="card"><p class="ts">Consultando…</p></div></div>`);
+ ver(barra("Informe de reserva (privado)",v)+`<div class="cont"><div class="card"><p class="ts">Consultando…</p></div></div>`);
  let x;try{x=await api("/api/reserva")}catch(e){return aviso(e.message)}
  const p=x.polygon||{},cob=Math.min(x.cobertura,999);
- $("#app .cont").innerHTML=`<div class="card"><h2 style="margin-top:0">Cada SGUSD tiene su dólar</h2><p class="ts">SKYNETGENESIS S.A.S. · NIT 902115017-1. Esta página muestra, en vivo, lo que circula y el dinero real que lo respalda.</p>
+ $("#app .cont").innerHTML=`<div class="card"><h2 style="margin-top:0">Cada SGUSD tiene su dólar</h2><p class="ts">SKYNETGENESIS S.A.S. · NIT 902115017-1. Informe privado del superadministrador: lo que circula y el dinero real que lo respalda.</p>
  <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(x.circulacion)}</b></div><div class="ancho"><small>Reserva certificada (USD)</small><b class="num">${f2(x.reserva)}</b></div></div>
  <p style="margin-top:12px">${x.respaldada?`<span class="chip ok">✓ Respaldo ${cob}%</span>`:`<span class="chip no">⚠ Respaldo ${cob}%</span>`}</p>
  <div class="det"><span>Soporte de la reserva</span><b>${esc(x.soporte||"—")}</b></div><div class="det"><span>Última actualización</span><b>${x.fecha?esc(fecha(x.fecha)):"—"}</b></div></div>
@@ -510,7 +509,6 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  if(ok){try{const x=await fetch(API+"/api/tasas").then(r=>r.json());if(x&&x.cop){TASAS=x;TASA=x.cop;TASAS.monedas.COP=x.cop}}catch(e){}}
  if(ok){try{const v=await fetch(API+"/api/verificacion").then(r=>r.json());RED={base:v.explorador||RED.base,contrato:v.contrato||null}}catch(e){}}
  if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
- if(new URLSearchParams(location.search).has("reserva")||location.hash==="#reserva")return reservaPublica("bienvenida");
  const refBold=new URLSearchParams(location.search).get("bold-order-id");
  if(S.token){try{await cargar();if(refBold){inicio();return volverDeBold(refBold)}return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}
  if(refBold){try{await fetch(API+"/api/bold/volver?ref="+encodeURIComponent(refBold))}catch(e){}}

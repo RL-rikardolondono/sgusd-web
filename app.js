@@ -92,7 +92,7 @@ function tarjetaHTML(nombre,saldo,ojo){
 /* ---------- Bienvenida (portal estilo banco, 10 dic 2026) ---------- */
 function bienvenida(){ver(`
 <div class="banco">
- <div class="aviso-top"><div class="envol">${ic("shield")} Versión de prueba · SKYNETGENESIS S.A.S. · NIT 902115017-1 · Santa Marta, Colombia</div></div>
+ <div class="aviso-top"><div class="envol">${ic("shield")} SKYNETGENESIS S.A.S. · NIT 902115017-1 · Santa Marta, Colombia</div></div>
  <header class="bcab"><div class="envol">
   <div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div>
   <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a></nav>
@@ -163,14 +163,14 @@ function bienvenida(){ver(`
  </div></section>
 
  <section class="bsec" id="sAyuda"><div class="envol">
-  <div class="baviso">${ic("help")}<div><b>Información importante</b><p>El Dólar SkyNet Genesis está en etapa de prueba en la red Polygon Amoy. SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera, y el saldo no está cubierto por el seguro de depósitos (Fogafín). Antes del lanzamiento al público, la operación será revisada por abogados y auditores.</p></div></div>
+  <div class="baviso">${ic("help")}<div><b>Información importante</b><p>SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera, y el saldo no está cubierto por el seguro de depósitos (Fogafín). Antes del lanzamiento al público, la operación será revisada por abogados y auditores.</p></div></div>
  </div></section>
 
  <footer class="bpie"><div class="envol bpg">
   <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
   <div><b>Contacto</b><p>Calle 22 No. 18-18<br>Santa Marta, Magdalena<br><a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a></p></div>
   <div><b>Cuenta</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Abrir cuenta</a><br><a href="https://amoy.polygonscan.com/token/${CONTRATO}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
- </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Versión de prueba</div></footer>
+ </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>
 </div>`);
  document.body.classList.add("ancho");
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});

@@ -191,18 +191,20 @@ function recibir(){const u=S.u;ver(barra("Recibir SGUSD","inicio")+`<div class="
 
 /* ---------- Recargar ---------- */
 function recargar(){let met="Efectivo en oficina";ver(barra("Recargar saldo","inicio")+`<div class="cont">
- <div class="monto"><label for="pc" style="margin:0">Valor en pesos</label><input id="pc" class="num" type="number" inputmode="numeric" min="10000" step="1000" value="100000"></div>
- <div class="rapidos">${[50000,100000,500000,1000000].map(n=>`<button data-r="${n}">${cop(n)}</button>`).join("")}</div>
+ <div class="monto"><label for="pc" style="margin:0">Valor en pesos</label><input id="pc" class="num" type="number" inputmode="numeric" min="1000" step="1000" value="100000"></div>
+ <div class="rapidos">${[1000,50000,100000,500000,1000000].map(n=>`<button data-r="${n}">${cop(n)}</button>`).join("")}</div>
  <h3>Medio de pago</h3><div class="metodos">${["Efectivo en oficina","Consignación bancaria"].map(m=>`<button data-m="${m}" class="${m===met?"on":""}">${m}</button>`).join("")}</div>
  <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
  <label for="pref">Número de recibo o de consignación</label><input id="pref" maxlength="60" placeholder="Ej. Recibo 0458 o consignación 99812">
+ <div class="card" id="zCons" style="display:none;margin-top:12px"><h3>¿Dónde consignar?</h3><div class="det"><span>Titular</span><b>SKYNETGENESIS S.A.S.</b></div><div class="det"><span>NIT</span><b>902115017-1</b></div><div class="det"><span>Llave Bre-B (cuenta Bold)</span><b>@boldsgs5017</b></div><p class="ts peq" style="margin-top:8px">Transfiera desde su banco o Nequi a esta llave y escriba abajo el número de la transferencia.</p></div>
+ <div class="card" id="zEfec" style="margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">En la oficina de SkyNet Genesis: Calle 22 No. 18-18, Santa Marta. Pida su recibo de caja y escriba abajo su número.</p></div>
  <p class="ts peq">Un administrador revisa el comprobante y acredita su saldo. Verá el estado en sus solicitudes.</p>
  <button class="btn" id="bPag">${ic("send")} Enviar para revisión</button>
  ${pendientes().filter(s=>s.tipo==="recarga").length?`<div class="card" style="margin-top:14px"><h3>Recargas en revisión</h3>${pendientes().filter(s=>s.tipo==="recarga").map(s=>`<div class="det"><span>${esc(s.medio)} · ${esc(s.soporte)}</span><b class="num">${f2(s.monto)} SGUSD</b></div>`).join("")}</div>`:""}</div>`);
  const calc=()=>$("#pr").textContent=f2(Math.floor(($("#pc").value||0)*100/TASA)/100)+" SGUSD";calc();$("#pc").oninput=calc;
  $$("[data-r]").forEach(b=>b.onclick=()=>{$("#pc").value=b.dataset.r;calc()});
- $$("[data-m]").forEach(b=>b.onclick=()=>{met=b.dataset.m;$$("[data-m]").forEach(x=>x.classList.toggle("on",x===b))});
- $("#bPag").onclick=()=>ocupado($("#bPag"),async()=>{const p=Math.round(Number($("#pc").value));if(!(p>=10000))throw new Error("La recarga mínima es $10.000");
+ $$("[data-m]").forEach(b=>b.onclick=()=>{met=b.dataset.m;$$("[data-m]").forEach(x=>x.classList.toggle("on",x===b));$("#zCons").style.display=met==="Consignación bancaria"?"":"none";$("#zEfec").style.display=met==="Efectivo en oficina"?"":"none"});
+ $("#bPag").onclick=()=>ocupado($("#bPag"),async()=>{const p=Math.round(Number($("#pc").value));if(!(p>=1000))throw new Error("Escriba un valor válido");
   const ref=$("#pref").value.trim();if(ref.length<3)throw new Error("Escriba el número del recibo o de la consignación");
   const r=await api("/api/recargas",{pesos:p,medio:met,soporte:ref});await refrescar();
   exito("Recarga en revisión",`${f2(r.monto)} SGUSD`,[["Solicitud",r.codigo],["Medio",met],["Comprobante",ref],["Estado","Pendiente de aprobación"]])});

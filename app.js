@@ -325,7 +325,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   <a class="opc" style="text-decoration:none;color:inherit" href="mailto:contacto@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">contacto@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
   <a class="opc" style="text-decoration:none;color:inherit" href="https://amoy.polygonscan.com/token/${CONTRATO}"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>La moneda en Polygon</b><br><small class="ts">Contrato público y verificable</small></span>${ic("chev")}</a>
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
- </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.4 · red de prueba</p></div>`,"perfil");
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.7</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
  $("#bPin").onclick=cambiarPin;
  $("#bHuella").onclick=async()=>{if(!WA()||!window.PublicKeyCredential)return aviso("Este navegador no permite huella");

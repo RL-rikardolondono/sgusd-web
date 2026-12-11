@@ -1,0 +1,372 @@
+{
+const API=(location.hostname==="localhost"||location.hostname==="127.0.0.1")?"http://localhost:3000":"https://sgusd-servidor.onrender.com";
+const TASA=4000,COM_ENVIO=0.005,COM_RETIRO=0.01,CONTRATO="0xe306A3b1D3eBd56423e8F7282e408320398aF7b7";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2=n=>Number(n).toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cop=n=>"$"+Math.round(n).toLocaleString("es-CO");
+const fecha=s=>{const d=new Date(s);if(isNaN(d))return "";return d.toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"})};
+const ini=n=>String(n||"?").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+const COLS=["#1866B0","#0B508B","#2E86C1","#3D5AFE","#00838F","#5B6FD6"];
+const color=s=>COLS[[...String(s||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
+const P={home:"M3 11l9-8 9 8M5 10v10h14V10",send:"M4 12h14M13 6l6 6-6 6",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6",plus:"M12 5v14M5 12h14",bank:"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18",bell:"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",eyeoff:"M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",lock:"M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",back:"M15 5l-7 7 7 7",check:"M5 12l5 5 9-10",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",down:"M17 7L7 17M7 9v8h8",up:"M7 17L17 7M9 7h8v8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",copy:"M9 9h11v11H9zM5 15H4V4h11v1",finger:"M12 11v4M8.5 7.5A5 5 0 0 1 17 11v2M7 11a5 5 0 0 0 0 0v3a7 7 0 0 0 1 3.5M12 3a8 8 0 0 1 8 8v1M4 13v-2a8 8 0 0 1 2-5.3M15 14v1a8 8 0 0 1-1.2 4.2",chev:"M9 6l6 6-6 6",doc:"M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",dl:"M12 4v11M7 10l5 5 5-5M5 20h14"};
+const ic=(n,s="")=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${s}><path d="${P[n]}"/></svg>`;
+const LOGO=`<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9CCBF5"/><stop offset="1" stop-color="#4A9BE8"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lg)"/><path d="M26 14.5c-1-1.6-3-2.5-5.6-2.5-3.4 0-5.6 1.7-5.6 4.1 0 5.4 11.6 3 11.6 8.3 0 2.5-2.4 4.1-6 4.1-2.7 0-4.9-1-6-2.8M20 9v3M20 28.5v2.5" fill="none" stroke="#07335C" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+document.documentElement.dataset.tema="oscuro";
+
+/* ---------- Conexión con el servidor ---------- */
+let S={token:null,u:null,mov:[],sol:[]},oculto=false;
+try{S.token=sessionStorage.getItem("sgusd-t")}catch(e){}
+const ponerToken=t=>{S.token=t;try{t?sessionStorage.setItem("sgusd-t",t):sessionStorage.removeItem("sgusd-t")}catch(e){}};
+async function api(ruta,cuerpo,metodo){
+ const o={method:metodo||(cuerpo?"POST":"GET"),headers:{}};
+ if(cuerpo){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(cuerpo)}
+ if(S.token)o.headers.Authorization="Bearer "+S.token;
+ let r;try{r=await fetch(API+ruta,o)}catch(e){throw new Error("Sin conexión con el servidor. Revise su internet e intente de nuevo.")}
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&S.token&&!ruta.startsWith("/api/login")&&!(cuerpo&&(cuerpo.pin||cuerpo.huella))){ponerToken(null);bienvenida();throw new Error("Su sesión terminó. Ingrese de nuevo.")}
+ if(!r.ok)throw new Error(d.error||"No se pudo completar la operación");
+ return d;
+}
+const idem=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+async function cargar(){const [a,b,c]=await Promise.all([api("/api/yo"),api("/api/movimientos"),api("/api/solicitudes")]);S.u=a.usuario;S.mov=b.movimientos;S.sol=c.solicitudes;}
+const admin=()=>S.u&&(S.u.rol==="superadmin"||S.u.rol==="cajero");
+
+function aviso(t){$$(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+const av=(n,g="")=>`<span class="avatar ${g}" style="background:${color(n)}">${esc(ini(n))}</span>`;
+const barra=(tit,vol)=>`<div class="top"><button class="redondo" data-ir="${vol}" aria-label="Volver">${ic("back")}</button><h2 style="margin:0">${esc(tit)}</h2></div>`;
+async function ocupado(btn,fn){const t=btn.innerHTML;btn.disabled=true;btn.textContent="Procesando…";try{await fn()}catch(e){aviso(e.message)}finally{if(document.body.contains(btn)){btn.disabled=false;btn.innerHTML=t}}}
+
+function ver(h,tab){
+ $("#app").innerHTML=h+(tab?`<nav class="nav">
+  ${[["inicio","home","Inicio"],["actividad","list","Actividad"],["enviar","send","Enviar"],["recibir","qr","Recibir"],["perfil","user","Perfil"]].map(([v,i,t])=>`<button data-ir="${v}" class="${v===tab?"on":""} ${v==="enviar"?"centro":""}"><span>${ic(i)}</span><span>${t}</span></button>`).join("")}</nav>`:"");
+ window.scrollTo(0,0);
+ $$("[data-ir]").forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+}
+const PANT={};
+function ir(v,x){(PANT[v]||inicio)(x)}
+
+/* ---------- PIN o huella ---------- */
+const WA=()=>window.SimpleWebAuthnBrowser;
+async function conHuella(){const op=await api("/api/huella/opciones",{});return await WA().startAuthentication({optionsJSON:op})}
+// Pide el PIN (o la huella) y llama a hacer({pin}|{huella}). Si el servidor lo rechaza, deja intentar de nuevo.
+function pedirFactor(titulo,hacer){
+ let v="";const d=document.createElement("div");d.className="velo";
+ d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(titulo)}"><div style="text-align:center">${ic("lock",'style="width:30px;height:30px;color:var(--az)"')}<h2 style="margin-top:6px">${esc(titulo)}</h2><p class="ts peq">Escriba su PIN de 6 números</p></div>
+ <div class="puntos">${"<i></i>".repeat(6)}</div>
+ <div class="teclado">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-f="1" aria-label="Usar huella">${ic("finger",'style="width:26px;height:26px;color:var(--az)"')}</button><button data-n="0">0</button><button data-b="1" aria-label="Borrar">⌫</button></div>
+ <button class="btn sec" style="margin-top:12px" data-x="1">Cancelar</button></div>`;
+ document.body.appendChild(d);
+ let ocup=false;
+ const pinta=()=>d.querySelectorAll(".puntos i").forEach((p,i)=>p.classList.toggle("on",i<v.length));
+ const mal=m=>{const p=d.querySelector(".puntos");v="";pinta();p.classList.add("mal");aviso(m);setTimeout(()=>p.classList.remove("mal"),400)};
+ const intentar=async f=>{if(ocup)return;ocup=true;try{await hacer(f);d.remove()}catch(e){mal(e.message)}finally{ocup=false}};
+ d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(ocup)return;if(v.length<6){v+=b.dataset.n;pinta()}if(v.length===6)intentar({pin:v})});
+ d.querySelector("[data-b]").onclick=()=>{v=v.slice(0,-1);pinta()};
+ d.querySelector("[data-f]").onclick=async()=>{if(!WA()||!window.PublicKeyCredential)return aviso("Este dispositivo no permite huella. Use su PIN.");
+  try{const h=await conHuella();await intentar({huella:h})}catch(e){aviso(e.name==="NotAllowedError"?"Huella cancelada":e.message)}};
+ d.querySelector("[data-x]").onclick=()=>d.remove();
+}
+
+/* ---------- Tarjetas ---------- */
+const NIVELES=[{n:"Classic",k:"",d:0,lim:"1.000"},{n:"Gold",k:"t-gold",d:1000,lim:"10.000"},{n:"Platinum",k:"t-plat",d:50000,lim:"100.000"},{n:"Black",k:"t-black",d:1000000,lim:"Sin límite"}];
+const nivel=s=>NIVELES.filter(x=>s>=x.d).pop();
+const FOTO={Classic:"img/tarjeta-classic.jpg",Gold:"img/tarjeta-gold.jpg",Platinum:"img/tarjeta-platinum.jpg",Black:"img/tarjeta-black.jpg"};
+const TINTA={Classic:"#FFFFFF",Gold:"#3B2D0C",Platinum:"#26303B",Black:"#E6CC85"};
+const fondo=n=>`background:#0B1724 url(${FOTO[n]}) center/cover no-repeat;color:${TINTA[n]}`;
+function tarjetaHTML(nombre,saldo,ojo){
+ const s=oculto?"••••••":f2(saldo),nv=nivel(saldo);
+ return `<div class="tarjeta foto ${nv.k}" style="${fondo(nv.n)}"><div class="sup"><span class="marca">${LOGO}SGUSD <span class="nivel">${nv.n.toUpperCase()}</span></span>${ojo?`<button class="ojo" id="bOjo" aria-label="${oculto?"Mostrar":"Ocultar"} saldo">${ic(oculto?"eye":"eyeoff")}</button>`:''}</div>
+ <div class="lbl">Saldo disponible</div>
+ <div class="cifra num" style="${s.length>14?"font-size:clamp(20px,6.4vw,28px)":""}">${s}<small>SGUSD</small></div>
+ <div class="inf"><span>${esc(nombre)}</span><span class="num">${oculto?"≈ ••••":"≈ "+cop(saldo*TASA)}</span></div></div>`;
+}
+
+/* ---------- Bienvenida ---------- */
+function bienvenida(){ver(`
+<div class="portal">
+ <div class="pbar"><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital</small></span></div><div style="display:flex;gap:8px"><button id="bInst" style="display:none">${ic("dl",'style="width:16px;height:16px;vertical-align:-3px"')} Instalar</button><button id="bIng">Ingresar</button></div></div>
+ <div class="phero"><div class="ceja">Banca digital en dólares</div>
+  <h1 class="serif">Su patrimonio en dólares, <b>protegido</b> y <b>a su alcance.</b></h1>
+  <p>Guarde, envíe y reciba dólares digitales en cualquier país, con el respaldo de SkyNet Genesis y la tecnología de Polygon.</p>
+  <div class="pbtns"><button class="btn claro" data-ir="registro">Abrir mi cuenta</button><button class="btn linea" id="bIng2">Ingresar</button></div>
+  <div class="billetera" aria-label="Billetera con las tarjetas Classic, Gold, Platinum y Black">
+   ${NIVELES.map((x,i)=>`<div class="c" style="${fondo(x.n)};top:${i*44}px;z-index:${i+1};animation-delay:${.15*i}s"><div class="sup"><span>SGUSD</span><span class="nivel">${x.n.toUpperCase()}</span></div><span class="num4">•••• ${["4821","7302","1958","0007"][i]}</span></div>`).join("")}
+   <div class="bolsillo"><span>SKYNET GENESIS</span></div>
+  </div>
+ </div>
+ <div class="cred"><div><b>1 a 1</b><small>Cada SGUSD respaldado por un dólar</small></div><div><b>24/7</b><small>Envíos en segundos, todos los días</small></div><div><b>4 niveles</b><small>Classic, Gold, Platinum y Black</small></div><div><b>Pública</b><small>Moneda verificable en Polygon</small></div></div>
+</div>
+<div class="seccion"><div class="ceja" style="color:var(--az)">Tarjetas</div><h2 class="serif">Una tarjeta para cada <b>etapa de su patrimonio</b></h2><p class="ts">Su tarjeta sube de nivel automáticamente según el saldo que maneje.</p>
+ <div class="niv4">${NIVELES.map((x,i)=>`<div><div class="t" style="${fondo(x.n)}"><span>SGUSD</span><span style="letter-spacing:.16em">${x.n.toUpperCase()}</span></div><small><b style="color:var(--tx)">${x.n}</b> · ${i<3?"desde "+f2(x.d).replace(",00",""):"desde 1.000.000"} SGUSD</small></div>`).join("")}</div></div>
+<div class="seccion"><div class="ceja" style="color:var(--az)">Seguridad</div><h2 class="serif">Protección de <b>nivel bancario</b></h2>
+ <div class="card" style="margin-top:14px">
+  <div class="seg"><span class="burbuja b-az">${ic("shield")}</span><div><b>Reserva 1 a 1</b><br><small class="ts">Los dólares que respaldan su saldo se guardan aparte del dinero de la empresa.</small></div></div>
+  <div class="seg"><span class="burbuja b-az">${ic("user")}</span><div><b>Identidad verificada</b><br><small class="ts">Cada cliente se valida con documento y rostro para evitar fraudes.</small></div></div>
+  <div class="seg"><span class="burbuja b-az">${ic("lock")}</span><div><b>PIN y huella en cada operación</b><br><small class="ts">Nadie mueve su dinero sin su confirmación.</small></div></div>
+  <div class="seg"><span class="burbuja b-az">${ic("globe")}</span><div><b>Registro público e inalterable</b><br><small class="ts"><a href="https://amoy.polygonscan.com/token/${CONTRATO}">Vea la moneda en Polygon</a> · <a href="#" id="bAncla">Vea el último sello</a></small></div></div>
+ </div></div>
+<div class="seccion" id="zonaIngreso"><div class="card"><h2 class="serif">Ingresar</h2>
+  <label for="lc">Correo</label><input id="lc" type="email" autocomplete="username" placeholder="su@correo.com">
+  <label for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password">
+  <div style="margin-top:16px"><button class="btn" id="bEntrar">Ingresar</button></div>
+  <div style="margin-top:10px"><button class="btn sec" data-ir="registro">Abrir mi cuenta gratis</button></div></div></div>
+<div class="pie"><b>SkyNet Genesis S.A.S.</b> · NIT 902115017-1 · Santa Marta, Colombia · contacto@skynetgenesis.com<br>
+ Versión de prueba en la red Polygon Amoy. El Dólar SkyNet Genesis (SGUSD) aún no se ofrece al público ni mueve dinero real. SkyNet Genesis no es un banco; antes del lanzamiento la operación será revisada por abogados y auditores.</div>`);
+ const alIngreso=()=>$("#zonaIngreso").scrollIntoView({behavior:"smooth"});$("#bIng").onclick=alIngreso;$("#bIng2").onclick=alIngreso;
+ const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():superadmin()});
+ $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
+ $("#bAncla").onclick=async e=>{e.preventDefault();try{const a=await api("/api/verificacion");if(a.enlace)window.open(a.enlace,"_blank","noopener");else aviso("Aún no hay sellos publicados")}catch(x){aviso(x.message)}};
+ montarInstalar();
+}
+
+/* ---------- Inicio ---------- */
+const mas=m=>m.entrada;
+const titulo=m=>({envio:m.entrada?"Recibido de "+(m.de||""):"Envío a "+(m.para||""),deposito:"Depósito"+(m.medio?" · "+m.medio:""),retencion:"Retiro en proceso",retiro:"Retiro pagado al banco · "+f2(m.monto)+" SGUSD",liberacion:"Retiro devuelto",reversion:"Reversión · "+(m.medio||"")})[m.tipo]||m.tipo;
+const valorMov=m=>m.tipo==="retiro"?0:Number(m.monto)+(m.entrada?0:Number(m.comision||0));
+function filaMov(m){const s=mas(m);const i={envio:s?"down":"up",deposito:"plus",retencion:"bank",retiro:"bank",liberacion:"down",reversion:"up"}[m.tipo]||"doc";
+ return `<div class="mov"><span class="burbuja ${s?"b-mas":"b-menos"}">${ic(i)}</span><div class="q"><b>${esc(titulo(m))}</b><small>${esc(fecha(m.fecha))}${m.nota?" · "+esc(m.nota):""}</small></div><div class="m num ${s?"mas":""}">${m.tipo==="retiro"?'<span class="chip ok">Pagado</span>':oculto?"••••":(s?"+":"−")+f2(valorMov(m))}</div></div>`}
+function historia(){let b=Number(S.u.saldo);const h=[b];for(const m of S.mov.slice(0,9)){b-=mas(m)?valorMov(m):-valorMov(m);h.unshift(b)}return h}
+function grafico(h){if(h.length<2)h=[h[0],h[0]];const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;
+ const pts=h.map((v,i)=>[i*300/(h.length-1),mx===mn?35:62-(v-mn)/r*54]);const l=pts.map(p=>p.join(",")).join(" ");
+ return `<svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="none" aria-label="Evolución del saldo"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A9BE8" stop-opacity=".35"/><stop offset="1" stop-color="#4A9BE8" stop-opacity="0"/></linearGradient></defs><polygon points="0,70 ${l} 300,70" fill="url(#ga)"/><polyline points="${l}" fill="none" stroke="#4A9BE8" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
+const pendientes=()=>S.sol.filter(s=>s.estado==="pendiente");
+async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.saldo),ret=Number(u.retenido||0),pend=pendientes();ver(`
+<div class="top">${av(u.nombre)}<div class="esp"><small class="ts">Bienvenido</small><br><b>${esc(u.nombre.split(" ")[0])}</b></div>
+ ${admin()?`<button class="redondo" data-ir="superadmin" aria-label="Panel de control">${ic("chart")}</button>`:""}
+ <button class="redondo" data-ir="notif" aria-label="Solicitudes">${ic("bell")}${pend.length?'<span class="punto"></span>':""}</button></div>
+<div class="cont" style="padding-top:8px">
+ ${u.congelada?'<div class="aviso"><b>Su cuenta está congelada.</b> Escríbanos a contacto@skynetgenesis.com.</div>':""}
+ ${tarjetaHTML(u.nombre,saldo,true)}
+ ${ret>0?`<p class="ts peq" style="text-align:center">${f2(ret)} SGUSD retenidos por retiros en proceso</p>`:""}
+ <div class="acc"><button data-a="recargar"><span class="bola">${ic("plus")}</span>Recargar</button><button data-a="enviar"><span class="bola">${ic("send")}</span>Enviar</button><button data-a="recibir"><span class="bola">${ic("qr")}</span>Recibir</button><button data-a="retirar"><span class="bola">${ic("bank")}</span>Retirar</button></div>
+ <div class="card"><div class="cabeza"><div><h3 style="margin:0">Su saldo</h3><small class="ts">Últimos movimientos</small></div><span class="chip ok">${ic("shield",'style="width:14px;height:14px"')} Protegido</span></div>${grafico(historia())}</div>
+ <div class="card"><div class="cabeza"><h3 style="margin:0">Actividad reciente</h3><button data-ir="actividad">Ver todo</button></div>
+  ${S.mov.length?S.mov.slice(0,4).map(filaMov).join(""):'<p class="ts">Aún no tiene movimientos.</p>'}</div>
+</div>`,"inicio");
+ $("#bOjo").onclick=()=>{oculto=!oculto;inicio()};
+ $$("[data-a]").forEach(b=>b.onclick=()=>{if(b.dataset.a!=="recibir"&&u.congelada)return aviso("Su cuenta está congelada");ir(b.dataset.a)});
+}
+async function refrescar(){try{await cargar()}catch(e){aviso(e.message)}}
+
+/* ---------- Enviar ---------- */
+function enviar(){ver(barra("Enviar SGUSD","inicio")+`<div class="cont">
+ <label for="eb">Correo, celular o código SG- de quien recibe</label><input id="eb" placeholder="ej. persona@correo.com" autocomplete="off">
+ <div class="monto"><label for="em" style="margin:0">¿Cuánto quiere enviar?</label><input id="em" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" value="10"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
+ <div class="rapidos">${[10,50,100,500].map(n=>`<button data-r="${n}">${n}</button>`).join("")}</div>
+ <label for="en">Mensaje (opcional)</label><input id="en" maxlength="60" placeholder="Ej. Pago del almuerzo">
+ <div class="card" style="margin-top:14px"><div class="det"><span>Comisión (0,5 %)</span><b class="num" id="ec"></b></div><div class="det"><span>Llega en</span><b>Segundos</b></div><div class="det"><span>Total a descontar</span><b class="num" id="et"></b></div></div>
+ <button class="btn" id="bSig">Continuar</button></div>`,"enviar");
+ const calc=()=>{const m=Number($("#em").value)||0;$("#ec").textContent=f2(m*COM_ENVIO)+" SGUSD";$("#et").textContent=f2(m*(1+COM_ENVIO))+" SGUSD"};calc();
+ $("#em").oninput=calc;$$("[data-r]").forEach(b=>b.onclick=()=>{$("#em").value=b.dataset.r;calc()});
+ $("#bSig").onclick=()=>{const para=$("#eb").value.trim(),m=Math.round(Number($("#em").value)*100)/100,nota=$("#en").value.trim();
+  if(para.length<5)return aviso("Escriba el correo, celular o código de quien recibe");if(!(m>0))return aviso("Escriba una cantidad válida");
+  if(m*(1+COM_ENVIO)>Number(S.u.saldo)+1e-9)return aviso("Saldo insuficiente");
+  const llave=idem();
+  pedirFactor(`Enviar ${f2(m)} SGUSD`,async f=>{
+   const r=await fetchIdem("/api/enviar",{para,monto:m.toFixed(2),nota,...f},llave);await refrescar();
+   exito("Envío realizado",`${f2(m)} SGUSD`,[["Para",para],["Comisión",f2(m*COM_ENVIO)+" SGUSD"],["Total descontado",f2(m*(1+COM_ENVIO))+" SGUSD"],["Mensaje",nota||"—"],["Nº de operación",r.codigo]])})};
+}
+async function fetchIdem(ruta,cuerpo,llave){
+ let r;try{r=await fetch(API+ruta,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+S.token,"Idempotency-Key":llave},body:JSON.stringify(cuerpo)})}catch(e){throw new Error("Sin conexión con el servidor")}
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"No se pudo completar la operación");return d;
+}
+
+/* ---------- Recibir ---------- */
+function recibir(){const u=S.u;ver(barra("Recibir SGUSD","inicio")+`<div class="cont"><div class="card" style="text-align:center">
+ <p class="ts">Muestre este código o compártalo. También pueden enviarle con su correo.</p>
+ <div id="qr" style="display:inline-block;padding:14px;background:#fff;border-radius:18px;border:1px solid var(--bd)"></div>
+ <p style="font-size:22px;font-weight:800;letter-spacing:1px;margin:14px 0 4px;word-break:break-all">${esc(u.codigo)}</p><p class="ts peq">${esc(u.nombre)}</p>
+ <div class="fila"><button class="btn sec" id="bCop">${ic("copy")} Copiar</button><button class="btn" id="bCom">${ic("send")} Compartir</button></div></div></div>`,"recibir");
+ try{new QRCode($("#qr"),{text:"sgusd:"+u.codigo,width:190,height:190,colorDark:"#0B508B"})}catch(e){$("#qr").textContent="Código QR no disponible"}
+ $("#bCop").onclick=async()=>{try{await navigator.clipboard.writeText(u.codigo);aviso("Código copiado")}catch(e){aviso("Copie el código: "+u.codigo)}};
+ $("#bCom").onclick=async()=>{try{await navigator.share({title:"Mi código SGUSD",text:"Envíeme SGUSD a mi código "+u.codigo})}catch(e){aviso("Comparta su código: "+u.codigo)}};
+}
+
+/* ---------- Recargar ---------- */
+function recargar(){let met="Efectivo en oficina";ver(barra("Recargar saldo","inicio")+`<div class="cont">
+ <div class="monto"><label for="pc" style="margin:0">Valor en pesos</label><input id="pc" class="num" type="number" inputmode="numeric" min="10000" step="1000" value="100000"></div>
+ <div class="rapidos">${[50000,100000,500000,1000000].map(n=>`<button data-r="${n}">${cop(n)}</button>`).join("")}</div>
+ <h3>Medio de pago</h3><div class="metodos">${["Efectivo en oficina","Consignación bancaria"].map(m=>`<button data-m="${m}" class="${m===met?"on":""}">${m}</button>`).join("")}</div>
+ <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
+ <label for="pref">Número de recibo o de consignación</label><input id="pref" maxlength="60" placeholder="Ej. Recibo 0458 o consignación 99812">
+ <p class="ts peq">Un administrador revisa el comprobante y acredita su saldo. Verá el estado en sus solicitudes.</p>
+ <button class="btn" id="bPag">${ic("send")} Enviar para revisión</button>
+ ${pendientes().filter(s=>s.tipo==="recarga").length?`<div class="card" style="margin-top:14px"><h3>Recargas en revisión</h3>${pendientes().filter(s=>s.tipo==="recarga").map(s=>`<div class="det"><span>${esc(s.medio)} · ${esc(s.soporte)}</span><b class="num">${f2(s.monto)} SGUSD</b></div>`).join("")}</div>`:""}</div>`);
+ const calc=()=>$("#pr").textContent=f2(Math.floor(($("#pc").value||0)*100/TASA)/100)+" SGUSD";calc();$("#pc").oninput=calc;
+ $$("[data-r]").forEach(b=>b.onclick=()=>{$("#pc").value=b.dataset.r;calc()});
+ $$("[data-m]").forEach(b=>b.onclick=()=>{met=b.dataset.m;$$("[data-m]").forEach(x=>x.classList.toggle("on",x===b))});
+ $("#bPag").onclick=()=>ocupado($("#bPag"),async()=>{const p=Math.round(Number($("#pc").value));if(!(p>=10000))throw new Error("La recarga mínima es $10.000");
+  const ref=$("#pref").value.trim();if(ref.length<3)throw new Error("Escriba el número del recibo o de la consignación");
+  const r=await api("/api/recargas",{pesos:p,medio:met,soporte:ref});await refrescar();
+  exito("Recarga en revisión",`${f2(r.monto)} SGUSD`,[["Solicitud",r.codigo],["Medio",met],["Comprobante",ref],["Estado","Pendiente de aprobación"]])});
+}
+
+/* ---------- Retirar ---------- */
+function retirar(){ver(barra("Retirar a su banco","inicio")+`<div class="cont">
+ <div class="monto"><label for="rm" style="margin:0">Cantidad a retirar</label><input id="rm" class="num" type="number" inputmode="decimal" min="5" step="0.01" value="10"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
+ <label for="rb">Banco o billetera</label><select id="rb">${["Bancolombia","Nequi","Daviplata","Davivienda","Banco de Bogotá","BBVA"].map(b=>`<option>${b}</option>`).join("")}</select>
+ <label for="rcta">Número de cuenta o celular</label><input id="rcta" maxlength="40" inputmode="numeric" autocomplete="off">
+ <div class="card" style="margin-top:14px"><div class="det"><span>Comisión (1 %)</span><b class="num" id="rc"></b></div><div class="det"><span>Recibe en pesos</span><b class="num" id="rr"></b></div><div class="det"><span>Estado</span><b>Lo revisa tesorería</b></div></div>
+ <button class="btn" id="bRet">Retirar</button></div>`);
+ const calc=()=>{const m=Number($("#rm").value)||0;$("#rc").textContent=f2(m*COM_RETIRO)+" SGUSD";$("#rr").textContent=cop(m*(1-COM_RETIRO)*TASA)};calc();$("#rm").oninput=calc;
+ $("#bRet").onclick=()=>{const m=Math.round(Number($("#rm").value)*100)/100,bn=$("#rb").value,cta=$("#rcta").value.trim();
+  if(!(m>=5))return aviso("El retiro mínimo es 5 SGUSD");if(m>Number(S.u.saldo)+1e-9)return aviso("Saldo insuficiente");if(cta.length<4)return aviso("Escriba el número de cuenta o celular");
+  pedirFactor(`Retirar ${f2(m)} SGUSD`,async f=>{const r=await api("/api/retiros",{monto:m.toFixed(2),destino:bn+" · "+cta,...f});await refrescar();
+   exito("Retiro solicitado",cop(m*(1-COM_RETIRO)*TASA),[["Destino",bn+" · "+cta],["SGUSD retenidos",f2(m)],["Comisión",f2(m*COM_RETIRO)+" SGUSD"],["Solicitud",r.codigo],["Estado","En revisión de tesorería"]])})};
+}
+
+/* ---------- Comprobante ---------- */
+function exito(t,cifra,filas,volver="inicio"){ver(`<div class="cont"><div class="exito"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg>
+ <h1 style="margin-top:14px">${esc(t)}</h1><p class="num" style="font-size:30px;font-weight:800;color:var(--azc);margin:0">${esc(cifra)}</p></div>
+ <div class="card"><h3>Comprobante</h3>${filas.map(([a,b])=>`<div class="det"><span>${esc(a)}</span><b style="word-break:break-all">${esc(b)}</b></div>`).join("")}</div>
+ <button class="btn" data-ir="${volver}">Listo</button></div>`);aviso(t)}
+
+/* ---------- Actividad ---------- */
+async function actividad(f="todo"){const l=S.mov.filter(m=>f==="todo"||(f==="in")===mas(m));
+ const ent=S.mov.filter(mas).reduce((a,m)=>a+valorMov(m),0),sal=S.mov.filter(m=>!mas(m)).reduce((a,m)=>a+valorMov(m),0);
+ ver(`<div class="top"><h1 style="margin:0">Actividad</h1></div><div class="cont">
+ <div class="kpi"><div><small>Entradas</small><b class="num" style="color:var(--ok)">+${f2(ent)}</b></div><div><small>Salidas</small><b class="num" style="color:var(--mal)">−${f2(sal)}</b></div></div>
+ <div class="filtros">${[["todo","Todo"],["in","Entradas"],["out","Salidas"]].map(([k,t])=>`<button data-f="${k}" class="${k===f?"on":""}">${t}</button>`).join("")}</div>
+ <div class="card">${l.length?l.map(filaMov).join(""):'<p class="ts">No hay movimientos.</p>'}</div></div>`,"actividad");
+ $$("[data-f]").forEach(b=>b.onclick=()=>actividad(b.dataset.f));
+}
+
+/* ---------- Solicitudes ---------- */
+function notif(){const l=S.sol;const est={pendiente:["En revisión",""],aprobada:["Aprobada","ok"],rechazada:["Rechazada","no"]};
+ ver(barra("Mis solicitudes","inicio")+`<div class="cont"><div class="card">${l.length?l.map(s=>`<div class="mov"><span class="burbuja b-az">${ic(s.tipo==="retiro"?"bank":"plus")}</span><div class="q"><b>${s.tipo==="retiro"?"Retiro":"Recarga"} · ${f2(s.monto)} SGUSD</b><small>${esc(s.codigo)} · ${esc(fecha(s.creado))}</small>${s.motivo?`<br><small>${esc(s.motivo)}</small>`:""}</div><span class="chip ${est[s.estado]?.[1]||""}">${est[s.estado]?.[0]||esc(s.estado)}</span></div>`).join(""):'<p class="ts">No tiene solicitudes.</p>'}</div></div>`)}
+
+/* ---------- Perfil ---------- */
+function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 style="margin:0">Perfil</h1></div><div class="cont">
+ <div class="card" style="text-align:center">${av(u.nombre,"g")}<h2 style="margin-top:10px">${esc(u.nombre)}</h2><p class="ts peq">${esc(u.email)} · ${esc(u.pais)}</p>
+  <span class="chip ${u.verificado?"ok":""}">${u.verificado?ic("check",'style="width:14px;height:14px"')+" Identidad verificada":"Verificación de identidad pendiente"}</span></div>
+ <div class="card niveles"><h3>Niveles de tarjeta</h3><p class="ts peq">Su tarjeta sube de nivel según el saldo que maneje.</p>${NIVELES.map((x,i)=>`<div class="mov"><span class="mini" style="${fondo(x.n)}"></span><div class="q"><b>${x.n}</b>${x===nivel(saldo)?' <span class="chip ok">Su nivel</span>':""}<br><small>${i<3?"Desde "+f2(x.d)+" hasta "+f2(NIVELES[i+1].d-0.01):"Desde "+f2(x.d)} SGUSD · Límite ${x.lim}</small></div></div>`).join("")}</div>
+ <div class="card">
+  <div class="opc"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>PIN de seguridad</b><br><small class="ts">Se pide en cada envío y retiro</small></span><span class="chip ok">Activo</span></div>
+  <button class="opc" id="bHuella"><span class="burbuja b-az">${ic("finger")}</span><span class="q"><b>Huella o rostro</b><br><small class="ts">Registre este dispositivo para confirmar sin PIN</small></span>${ic("chev")}</button>
+ </div>
+ <div class="card">
+  ${admin()?`<button class="opc" data-ir="superadmin"><span class="burbuja b-az">${ic("chart")}</span><span class="q"><b>Panel de control</b><br><small class="ts">Tesorería y seguridad</small></span>${ic("chev")}</button>`:""}
+  <a class="opc" style="text-decoration:none;color:inherit" href="mailto:contacto@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">contacto@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
+  <a class="opc" style="text-decoration:none;color:inherit" href="https://amoy.polygonscan.com/token/${CONTRATO}"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>La moneda en Polygon</b><br><small class="ts">Contrato público y verificable</small></span>${ic("chev")}</a>
+  <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.3 · red de prueba</p></div>`,"perfil");
+ $("#bSalir").onclick=salir;
+ $("#bHuella").onclick=async()=>{if(!WA()||!window.PublicKeyCredential)return aviso("Este navegador no permite huella");
+  try{const op=await api("/api/huella/registro/opciones",{});const resp=await WA().startRegistration({optionsJSON:op});
+   pedirFactor("Confirme con su PIN",async f=>{if(!f.pin)throw new Error("Para registrar la huella use su PIN");await api("/api/huella/registro/verificar",{respuesta:resp,pin:f.pin});aviso("Huella registrada en este dispositivo")})}
+  catch(e){aviso(e.name==="NotAllowedError"?"Registro cancelado":e.name==="InvalidStateError"?"Este dispositivo ya está registrado":e.message)}};
+}
+function salir(){ponerToken(null);S={token:null,u:null,mov:[],sol:[]};bienvenida()}
+
+/* ---------- Registro ---------- */
+function registro(){ver(barra("Crear billetera","bienvenida")+`<div class="cont"><div class="card">
+ <label for="rn">Nombre completo</label><input id="rn" autocomplete="name" maxlength="80">
+ <label for="rc">Correo</label><input id="rc" type="email" autocomplete="email" maxlength="120">
+ <label for="rt">Celular (solo números)</label><input id="rt" inputmode="tel" autocomplete="tel" maxlength="16">
+ <label for="rp">País</label><select id="rp">${["Colombia","México","Panamá","Perú","Ecuador","España","Estados Unidos","Otro"].map(p=>`<option>${p}</option>`).join("")}</select>
+ <label for="rk">Contraseña (mínimo 10 caracteres)</label><input id="rk" type="password" autocomplete="new-password">
+ <label for="rq">PIN de 6 números para confirmar operaciones</label><input id="rq" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--tx)"><input id="rac" type="checkbox" style="width:auto;min-height:0;margin-top:4px">Acepto los términos y el tratamiento de mis datos (Ley 1581 de 2012).</label>
+ </div><button class="btn" id="bSig">Crear billetera</button></div>`);
+ $("#bSig").onclick=()=>ocupado($("#bSig"),async()=>{const email=$("#rc").value.trim().toLowerCase(),clave=$("#rk").value;
+  const cel=$("#rt").value.replace(/[\s-]/g,"");
+  if(!/^\d{6}$/.test($("#rq").value))throw new Error("El PIN debe tener 6 números");
+  const r=await api("/api/registro",{nombre:$("#rn").value.trim(),email,celular:cel,pais:$("#rp").value,clave,pin:$("#rq").value,acepta:$("#rac").checked});
+  const l=await api("/api/login",{email,clave});ponerToken(l.token);await cargar();
+  exito("¡Billetera creada!",r.usuario.codigo,[["Titular",r.usuario.nombre],["Correo",email],["Tipo de cuenta",r.usuario.rol==="superadmin"?"Superadministrador":"Usuario"]],r.usuario.rol==="superadmin"?"superadmin":"inicio")});
+}
+
+/* ---------- Superadministrador ---------- */
+const MEDIOS=["Efectivo en oficina","Consignación bancaria","Transferencia internacional","PayPal","Bold (pago verificado)","Corrección de un error"];
+const MOTIVOS=["Corrección de un depósito equivocado","Devolución del dinero al usuario","Orden de autoridad competente"];
+let A={};
+async function superadmin(){if(!admin())return inicio();
+ try{const sup=S.u.rol==="superadmin";const [r,us,so,bi]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]})]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup}}catch(e){return aviso(e.message)}
+ const {r,us,so,bi,sup}=A,e=Number(r.circulacion)+Number(r.comisiones),res=Number(r.reserva),cob=e?Math.min(res/e,1):1,pct=e?Math.round(res/e*1000)/10:100;
+ ver(`<div class="top"><div class="esp"><small class="ts">SkyNet Genesis</small><h1 style="margin:0">Panel de control</h1></div><button class="redondo" data-ir="inicio" aria-label="Mi billetera">${ic("home")}</button><button class="redondo" id="bSal" aria-label="Salir">${ic("out")}</button></div><div class="cont">
+ <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(r.circulacion)}</b></div><div class="ancho"><small>Reserva en dólares</small><b class="num">${f2(r.reserva)}</b></div><div><small>Comisiones ganadas</small><b class="num" style="color:var(--ok)">${f2(r.comisiones)}</b></div><div><small>Usuarios</small><b class="num">${r.usuarios}</b></div></div>
+ <div class="card"><div class="anillo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--sv)" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="${r.respaldada?"var(--ok)":"var(--mal)"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${264*cob} 264" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${pct}%</text></svg>
+  <div><h3>Respaldo 1 a 1</h3>${r.respaldada?'<span class="chip ok">✓ Respaldada</span><p class="ts peq" style="margin-top:6px">La reserva cubre todo el dinero de los usuarios y las comisiones.</p>':'<span class="chip no">⚠ Falta respaldo</span><p class="ts peq" style="margin-top:6px">La reserva no alcanza. Revise de inmediato.</p>'}</div></div>
+  <button class="btn sec" id="bConc" style="margin-top:10px">${ic("check")} Conciliar libro contable</button></div>
+ ${sup?`<div class="card"><h3>Seguridad</h3><p class="ts">${r.pausa?"El servicio está <b>en pausa</b>: nadie puede mover dinero.":"El servicio funciona con normalidad."}</p><button class="btn ${r.pausa?"ok":"peligro"}" id="bPausa">${r.pausa?"Reanudar el servicio":"Pausa de emergencia"}</button></div>`:""}
+ <div class="card"><h3>${ic("bank",'style="vertical-align:-5px;color:var(--azc)"')} Tesorería</h3><p class="ts peq">Cada movimiento exige soporte, su PIN o huella, y queda en una bitácora sellada que no se puede borrar ni modificar.</p>
+ <h3 style="margin-top:12px">Solicitudes por resolver <span class="chip ${so.length?"no":"ok"}">${so.length}</span></h3>
+ ${so.length?so.map(s=>`<div class="mov"><span class="burbuja b-az">${ic(s.tipo==="retiro"?"bank":"doc")}</span><div class="q"><b>${esc(s.nombre)} · ${s.tipo}</b><small>${esc(s.medio||"")} · ${esc(s.soporte||"")}${s.pesos?" · "+cop(s.pesos):""}${s.destino?" · "+esc(s.destino):""}</small><br><small>${esc(s.codigo)} · ${esc(fecha(s.creado))}</small></div>${sup?`<div style="display:flex;flex-direction:column;gap:6px"><button class="btn ok" data-apr="${esc(s.codigo)}" style="width:auto;min-height:40px;padding:6px 12px">Aprobar ${f2(s.monto)}</button><button class="btn sec" data-rech="${esc(s.codigo)}" style="width:auto;min-height:40px;padding:6px 12px">Rechazar</button></div>`:`<b class="num">${f2(s.monto)}</b>`}</div>`).join(""):'<p class="ts">No hay solicitudes pendientes.</p>'}
+ <div class="fila" style="margin-top:14px"><button class="btn" id="bDep">${ic("plus")} Depositar</button>${sup?`<button class="btn sec" id="bRev">Revertir saldo</button>`:""}</div>
+ ${sup?`<h3 style="margin-top:18px">Bitácora de seguridad</h3>
+ ${bi.length?bi.slice(0,8).map(x=>`<div class="mov"><span class="burbuja b-az">${ic("lock")}</span><div class="q"><b>${esc(x.accion)}</b><small>${esc(x.detalle)}</small><br><small>#${x.n} · ${esc(fecha(x.creado))} · ${esc(x.actor)} · sello ${esc(String(x.sello).slice(0,10))}…</small></div></div>`).join(""):'<p class="ts">Aún no hay registros.</p>'}
+ <div class="fila" style="margin-top:10px"><button class="btn sec" id="bVerif">${ic("shield")} Verificar bitácora</button><button class="btn sec" id="bAnc">${ic("globe")} Sellar en Polygon</button></div>`:""}</div>
+ <div class="card"><h3>Usuarios</h3>${us.map(u=>`<div class="mov">${av(u.nombre)}<div class="q"><b>${esc(u.nombre)}</b><small>${esc(u.email)} · <span class="num">${f2(u.saldo)}</span> SGUSD</small><br><span class="chip ${u.congelada?"no":"ok"}">${u.congelada?"Congelada":u.rol==="usuario"?"Activa":u.rol}</span></div>${sup&&u.email!==S.u.email?`<button class="btn sec" data-cong="${esc(u.email)}" data-v="${u.congelada?0:1}" style="width:auto;min-height:44px;padding:8px 12px">${u.congelada?"Descongelar":"Congelar"}</button>`:""}</div>`).join("")}</div>
+ <p class="peq" style="margin-top:10px"><a href="https://amoy.polygonscan.com/token/${CONTRATO}">Contrato en Polygon: ${CONTRATO.slice(0,10)}…</a></p></div>`);
+ $("#bSal").onclick=salir;
+ $("#bConc").onclick=()=>ocupado($("#bConc"),async()=>{const c=await api("/api/admin/conciliar");aviso(c.cuadra?"✓ El libro contable cuadra":"⚠ Descuadre: "+c.errores.join("; "))});
+ if(!sup){$("#bDep").onclick=()=>formTesoreria("dep");return}
+ $("#bPausa").onclick=()=>pedirFactor(r.pausa?"Reanudar servicio":"Pausa de emergencia",async f=>{await api("/api/admin/pausa",{activar:!r.pausa,...f});aviso(r.pausa?"Servicio reanudado":"Servicio en pausa");superadmin()});
+ $$("[data-cong]").forEach(b=>b.onclick=()=>pedirFactor(b.dataset.v==="1"?"Congelar cuenta":"Descongelar cuenta",async f=>{await api("/api/admin/congelar",{email:b.dataset.cong,congelar:b.dataset.v==="1",...f});aviso("Listo");superadmin()}));
+ $$("[data-apr]").forEach(b=>b.onclick=()=>resolver(so.find(s=>s.codigo===b.dataset.apr),true));
+ $$("[data-rech]").forEach(b=>b.onclick=()=>resolver(so.find(s=>s.codigo===b.dataset.rech),false));
+ $("#bDep").onclick=()=>formTesoreria("dep");$("#bRev").onclick=()=>formTesoreria("rev");
+ $("#bVerif").onclick=()=>ocupado($("#bVerif"),async()=>{const v=await api("/api/admin/bitacora/verificar");aviso(v.integra?`✓ Bitácora íntegra: ${v.registros} registros sin alterar`:`⚠ ALERTA: el registro #${v.registro} fue alterado`)});
+ $("#bAnc").onclick=()=>ocupado($("#bAnc"),async()=>{const a=await api("/api/admin/anclar",{});if(a.tx){aviso("Sello publicado en Polygon");window.open("https://amoy.polygonscan.com/tx/"+a.tx,"_blank","noopener")}else aviso(a.motivo||"Nada nuevo que sellar")});
+}
+function resolver(s,aprobar){
+ ver(barra(aprobar?"Aprobar solicitud":"Rechazar solicitud","superadmin")+`<div class="cont"><div class="card"><h2>${aprobar?"Aprobar":"Rechazar"} ${s.tipo} de ${f2(s.monto)} SGUSD</h2>
+ <div class="det"><span>Usuario</span><b>${esc(s.nombre)}</b></div><div class="det"><span>Medio</span><b>${esc(s.medio||"")}</b></div><div class="det"><span>Soporte</span><b>${esc(s.soporte||"")}</b></div>${s.destino?`<div class="det"><span>Destino</span><b>${esc(s.destino)}</b></div>`:""}
+ ${aprobar&&s.tipo!=="retiro"?`<label for="zc">Para evitar errores, escriba otra vez la cantidad</label><input id="zc" class="num" type="number" inputmode="decimal" step="0.01">`:""}
+ ${aprobar&&s.tipo==="retiro"?`<label for="zs">Soporte del pago al banco (obligatorio)</label><input id="zs" maxlength="80">`:""}
+ ${!aprobar?`<label for="zm">Motivo del rechazo</label><input id="zm" maxlength="160">`:""}</div>
+ <button class="btn ${aprobar?"ok":"peligro"}" id="bSi">Confirmar con PIN</button></div>`);
+ $("#bSi").onclick=()=>{const b={};if($("#zc"))b.cantidad=$("#zc").value;if($("#zs"))b.soporte=$("#zs").value.trim();if($("#zm"))b.motivo=$("#zm").value.trim();
+  if(b.motivo!==undefined&&b.motivo.length<3)return aviso("Escriba el motivo");if(b.soporte!==undefined&&b.soporte.length<3)return aviso("Escriba el soporte");
+  pedirFactor("PIN de superadministrador",async f=>{await api(`/api/admin/solicitudes/${encodeURIComponent(s.codigo)}/${aprobar?"aprobar":"rechazar"}`,{...b,...f});aviso(aprobar?"Solicitud aprobada":"Solicitud rechazada");if(s.email===S.u.email)await refrescar();superadmin()})};
+}
+function formTesoreria(tipo){const dep=tipo==="dep",us=A.us||[];
+ ver(barra(dep?"Depositar dólares digitales":"Revertir saldo","superadmin")+`<div class="cont"><div class="card">
+ <p class="ts">${dep?(A.sup?"Acredita SGUSD a un usuario por un pago recibido fuera de la app. La reserva sube en la misma cantidad.":"Deja la solicitud de depósito para que el superadministrador la apruebe."):"Descuenta SGUSD de un usuario para corregir un error o devolverle su dinero por fuera de la app. Nada se borra: queda el registro del movimiento contrario."}</p>
+ <label for="tu">Usuario</label><select id="tu">${us.map(u=>`<option value="${esc(u.email)}">${esc(u.nombre)} · ${f2(u.saldo)} SGUSD</option>`).join("")}</select>
+ <label for="tm">Cantidad en SGUSD</label><input id="tm" class="num" type="number" inputmode="decimal" min="0.01" step="0.01">
+ <label for="tmed">${dep?"Medio por el que llegó el dinero":"Motivo"}</label><select id="tmed">${(dep?MEDIOS:MOTIVOS).map(m=>`<option>${m}</option>`).join("")}</select>
+ <label for="tref">Número de comprobante o soporte (obligatorio)</label><input id="tref" maxlength="80">
+ ${dep?`<label for="tnota">Observación</label><input id="tnota" maxlength="120">`:""}
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--tx)"><input id="tchk" type="checkbox" style="width:auto;min-height:0;margin-top:4px">${dep?"Confirmo que el dinero ya está en la cuenta de reserva de SkyNet Genesis.":"Confirmo que este descuento está soportado y autorizado."}</label>
+ </div><button class="btn ${dep?"":"peligro"}" id="bSig">Revisar</button></div>`);
+ $("#bSig").onclick=()=>{const email=$("#tu").value,u=us.find(x=>x.email===email),m=Math.round(Number($("#tm").value)*100)/100,med=$("#tmed").value,ref=$("#tref").value.trim(),nota=$("#tnota")?$("#tnota").value.trim():"";
+  if(!u)return aviso("Elija un usuario");if(!(m>0))return aviso("Escriba una cantidad válida");if(ref.length<3)return aviso("El comprobante o soporte es obligatorio");if(!$("#tchk").checked)return aviso("Debe marcar la confirmación");
+  if(!dep&&m>Number(u.saldo)+1e-9)return aviso("El usuario no tiene ese saldo");
+  ver(barra("Confirmar","superadmin")+`<div class="cont"><div class="card"><h2>${dep?"Depositar":"Revertir"} ${f2(m)} SGUSD</h2>
+   <div class="det"><span>Usuario</span><b>${esc(u.nombre)}</b></div><div class="det"><span>${dep?"Medio":"Motivo"}</span><b>${esc(med)}</b></div><div class="det"><span>Soporte</span><b>${esc(ref)}</b></div><div class="det"><span>Saldo después</span><b class="num">${f2(dep?Number(u.saldo)+m:Number(u.saldo)-m)} SGUSD</b></div>
+   <label for="trep">Para evitar errores, escriba otra vez la cantidad</label><input id="trep" class="num" type="number" inputmode="decimal" step="0.01"></div>
+   <div class="fila"><button class="btn sec" id="bNo">← Corregir</button><button class="btn ${dep?"":"peligro"}" id="bSi">Confirmar con PIN</button></div></div>`);
+  $("#bNo").onclick=()=>formTesoreria(tipo);
+  $("#bSi").onclick=()=>{const rep=$("#trep").value;if(Math.round(Number(rep)*100)/100!==m)return aviso("La cantidad no coincide");
+   pedirFactor(dep?"Depositar "+f2(m):"Revertir "+f2(m),async f=>{
+    const cuerpo={email,monto:m.toFixed(2),cantidad_repetida:Number(rep).toFixed(2),soporte:ref,confirmo:true,...f};
+    const r=dep?await api("/api/admin/depositar",{...cuerpo,medio:med,nota}):await api("/api/admin/revertir",{...cuerpo,motivo:med});
+    if(email===S.u.email)await refrescar();
+    exito(r.pendiente?"Depósito enviado para aprobación":dep?"Depósito realizado":"Saldo revertido",`${dep?"+":"−"}${f2(m)} SGUSD`,[["Usuario",u.nombre],[dep?"Medio":"Motivo",med],["Soporte",ref],["Nº de operación",r.codigo]],"superadmin")})}};
+}
+
+Object.assign(PANT,{bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin});
+
+/* ---------- Instalar en el PC o celular ---------- */
+let evInst=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();evInst=e;const b=$("#bInst");if(b)b.style.display=""});
+function montarInstalar(){const b=$("#bInst");if(!b)return;
+ const instalada=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let enMarco=false;try{enMarco=window.self!==window.top}catch(e){enMarco=true}
+ if(instalada||enMarco)return;b.style.display="";
+ b.onclick=async()=>{if(evInst){evInst.prompt();await evInst.userChoice.catch(()=>{});evInst=null;return}
+  aviso(/iPhone|iPad/.test(navigator.userAgent)?"En Safari: toque Compartir y luego «Agregar a inicio»":"En Chrome o Edge: abra el menú ⋮ y elija «Instalar SGUSD»")}}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- Arranque: pantalla de espera mientras despierta el servidor ---------- */
+(async()=>{
+ const espera=$("#espera");
+ const lento=setTimeout(()=>espera&&espera.classList.add("ver"),1200);
+ let ok=false;for(let i=0;i<20&&!ok;i++){try{const r=await fetch(API+"/health",{cache:"no-store"});ok=r.ok}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,3000))}
+ clearTimeout(lento);espera&&espera.remove();
+ if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
+ if(S.token){try{await cargar();return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}
+ bienvenida();
+})();
+}

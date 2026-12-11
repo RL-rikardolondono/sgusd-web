@@ -130,7 +130,7 @@ function bienvenida(){ver(`
   <div>${ic("lock")}<b>PIN y huella</b><small>en cada operación</small></div>
   <div>${ic("globe")}<b>Registro público</b><small>sellado en Polygon</small></div>
   <div>${ic("bank")}<b>Empresa colombiana</b><small>NIT 902115017-1</small></div>
-  <div>${ic("help")}<b>Soporte humano</b><small>contacto@skynetgenesis.com</small></div>
+  <div>${ic("help")}<b>Soporte humano</b><small>soporte.sgusd@skynetgenesis.com</small></div>
  </div></section>
 
  <section class="bsec" id="sProd"><div class="envol">
@@ -177,7 +177,7 @@ function bienvenida(){ver(`
 
  <footer class="bpie"><div class="envol bpg">
   <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
-  <div><b>Contacto</b><p><a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a></p><p class="peq"><a href="#" id="bSocios">Acceso socios</a></p></div>
+  <div><b>Contacto</b><p><a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a></p><p class="peq"><a href="#" id="bSocios">Acceso socios</a></p></div>
   <div><b>Billetera</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Crear billetera</a><br><a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
  </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>
 </div>`);
@@ -207,7 +207,7 @@ async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.s
  ${admin()?`<button class="redondo" data-ir="superadmin" aria-label="Panel de control">${ic("chart")}</button>`:""}
  <button class="redondo" data-ir="notif" aria-label="Solicitudes">${ic("bell")}${pend.length?'<span class="punto"></span>':""}</button></div>
 <div class="cont" style="padding-top:8px">
- ${u.congelada?'<div class="aviso"><b>Su billetera está congelada.</b> Escríbanos a contacto@skynetgenesis.com.</div>':""}
+ ${u.congelada?'<div class="aviso"><b>Su billetera está congelada.</b> Escríbanos a soporte.sgusd@skynetgenesis.com.</div>':""}
  ${tarjetaHTML(u.nombre,saldo,true)}
  ${ret>0?`<p class="ts peq" style="text-align:center">${f2(ret)} SGUSD retenidos por retiros en proceso</p>`:""}
  <div class="acc"><button data-a="recargar"><span class="bola">${ic("plus")}</span>Recargar</button><button data-a="enviar"><span class="bola">${ic("send")}</span>Enviar</button><button data-a="recibir"><span class="bola">${ic("qr")}</span>Recibir</button><button data-a="retirar"><span class="bola">${ic("bank")}</span>Retirar</button></div>
@@ -262,7 +262,7 @@ function recargar(){let met="Bold";ver(barra("Recargar saldo","inicio")+`<div cl
  <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Fuente</span><b>${esc(TASAS.fuente||"")}${TASAS.fecha?" · "+esc(TASAS.fecha):""}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
  <div class="card" id="zBold" style="margin-top:12px"><h3>Pago en línea con Bold</h3><p class="ts peq">Pague con tarjeta débito o crédito, PSE o Nequi. Su saldo se acredita solo apenas Bold confirme el pago. Valores en miles exactos, de $1.000 a $9.999.000.</p></div>
  <div class="card" id="zCons" style="display:none;margin-top:12px"><h3>¿Dónde transferir?</h3><div class="det"><span>Titular</span><b>SKYNETGENESIS S.A.S.</b></div><div class="det"><span>NIT</span><b>902115017-1</b></div><div class="det"><span>Llave Bre-B (cuenta Bold)</span><b>@boldsgs5017</b></div><p class="ts peq" style="margin-top:8px">Transfiera desde su banco o Nequi a esta llave y escriba abajo el número de la transferencia.</p></div>
- <div class="card" id="zEfec" style="display:none;margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">Coordine la entrega escribiendo a contacto@skynetgenesis.com. Pida su recibo de caja y escriba abajo su número.</p></div>
+ <div class="card" id="zEfec" style="display:none;margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">Coordine la entrega escribiendo a soporte.sgusd@skynetgenesis.com. Pida su recibo de caja y escriba abajo su número.</p></div>
  <div id="zRef" style="display:none"><label for="pref">Número de recibo o de transferencia</label><input id="pref" maxlength="60" placeholder="Ej. Recibo 0458 o transferencia 99812">
  <p class="ts peq">Un administrador revisa el comprobante y acredita su saldo. Verá el estado en sus solicitudes.</p></div>
  <button class="btn" id="bPag">${ic("lock")} Pagar con Bold</button>
@@ -333,7 +333,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
  </div>
  <div class="card">
   ${admin()?`<button class="opc" data-ir="superadmin"><span class="burbuja b-az">${ic("chart")}</span><span class="q"><b>Panel de control</b><br><small class="ts">Tesorería y seguridad</small></span>${ic("chev")}</button>`:""}
-  <a class="opc" style="text-decoration:none;color:inherit" href="mailto:contacto@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">contacto@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
+  <a class="opc" style="text-decoration:none;color:inherit" href="mailto:soporte.sgusd@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">soporte.sgusd@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
   <a class="opc" style="text-decoration:none;color:inherit" href="${urlMoneda()}" target="_blank" rel="noopener"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>La moneda en Polygon</b><br><small class="ts">Contrato público y verificable</small></span>${ic("chev")}</a>
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
  </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.8</p></div>`,"perfil");

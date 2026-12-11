@@ -74,7 +74,9 @@ function pedirFactor(titulo,hacer){
  d.querySelector("[data-b]").onclick=()=>{v=v.slice(0,-1);pinta()};
  d.querySelector("[data-f]").onclick=async()=>{if(!WA()||!window.PublicKeyCredential)return aviso("Este dispositivo no permite huella. Use su PIN.");
   try{const h=await conHuella();await intentar({huella:h})}catch(e){aviso(e.name==="NotAllowedError"?"Huella cancelada":e.message)}};
- d.querySelector("[data-x]").onclick=()=>d.remove();
+ const teclas=e=>{if(!document.body.contains(d))return document.removeEventListener("keydown",teclas);if(/^[0-9]$/.test(e.key)){e.preventDefault();if(ocup)return;if(v.length<6){v+=e.key;pinta()}if(v.length===6)intentar({pin:v})}else if(e.key==="Backspace"){e.preventDefault();v=v.slice(0,-1);pinta()}else if(e.key==="Enter")e.preventDefault()};
+ document.addEventListener("keydown",teclas);if(document.activeElement)document.activeElement.blur();
+ d.querySelector("[data-x]").onclick=()=>{document.removeEventListener("keydown",teclas);d.remove()};
 }
 
 /* ---------- Tarjetas ---------- */

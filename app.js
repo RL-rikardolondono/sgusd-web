@@ -1,6 +1,10 @@
 {
 const API=(location.hostname==="localhost"||location.hostname==="127.0.0.1")?"http://localhost:3000":"https://sgusd-servidor.onrender.com";
-const TASA=4000,COM_ENVIO=0.005,COM_RETIRO=0.01,CONTRATO="0xe306A3b1D3eBd56423e8F7282e408320398aF7b7";
+let TASA=4000;const COM_ENVIO=0.005,COM_RETIRO=0.01,CONTRATO="0xe306A3b1D3eBd56423e8F7282e408320398aF7b7";
+let TASAS={cop:4000,fuente:"tasa fija",monedas:{USD:1,COP:4000}};
+const NOMBRES_MON={COP:"Peso colombiano",MXN:"Peso mexicano",PEN:"Sol peruano",ARS:"Peso argentino",CLP:"Peso chileno",BRL:"Real brasileño",VES:"Bolívar",DOP:"Peso dominicano",GTQ:"Quetzal",CRC:"Colón",PAB:"Balboa",EUR:"Euro",USD:"Dólar"};
+let MON=(()=>{try{return localStorage.getItem("sgusd-moneda")||"COP"}catch(e){return "COP"}})();
+const enLocal=v=>{const r=TASAS.monedas[MON]||TASAS.monedas.COP||TASA;const n=v*r;return MON==="USD"?"US$"+n.toLocaleString("es-CO",{maximumFractionDigits:2}):new Intl.NumberFormat("es-CO",{style:"currency",currency:MON,maximumFractionDigits:n<100?2:0}).format(n)};
 let RED={base:"https://amoy.polygonscan.com",contrato:CONTRATO};
 const urlMoneda=()=>RED.contrato?RED.base+"/token/"+RED.contrato:RED.base;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -91,7 +95,7 @@ function tarjetaHTML(nombre,saldo,ojo){
  return `<div class="tarjeta foto ${nv.k}" style="${fondo(nv.n)}"><div class="sup"><span class="marca">${LOGO}SGUSD <span class="nivel">${nv.n.toUpperCase()}</span></span>${ojo?`<button class="ojo" id="bOjo" aria-label="${oculto?"Mostrar":"Ocultar"} saldo">${ic(oculto?"eye":"eyeoff")}</button>`:''}</div>
  <div class="lbl">Saldo disponible</div>
  <div class="cifra num" style="${s.length>14?"font-size:clamp(20px,6.4vw,28px)":""}">${s}<small>SGUSD</small></div>
- <div class="inf"><span>${esc(nombre)}</span><span class="num">${oculto?"≈ ••••":"≈ "+cop(saldo*TASA)}</span></div></div>`;
+ <div class="inf"><span>${esc(nombre)}</span><span class="num">${oculto?"≈ ••••":"≈ "+enLocal(saldo)}</span></div></div>`;
 }
 
 /* ---------- Bienvenida (portal estilo banco, 10 dic 2026) ---------- */
@@ -253,7 +257,7 @@ function recargar(){let met="Bold";ver(barra("Recargar saldo","inicio")+`<div cl
  <div class="monto"><label for="pc" style="margin:0">Valor en pesos</label><input id="pc" class="num" type="number" inputmode="numeric" min="1000" step="1000" value="100000"></div>
  <div class="rapidos">${[1000,50000,100000,500000,1000000].map(n=>`<button data-r="${n}">${cop(n)}</button>`).join("")}</div>
  <h3>Medio de pago</h3><div class="metodos">${[["Bold","Bold: tarjeta, PSE o Nequi"],["Consignación bancaria","Transferencia a llave Bre-B"],["Efectivo en oficina","Efectivo en oficina"]].map(([m,t])=>`<button data-m="${m}" class="${m===met?"on":""}">${t}</button>`).join("")}</div>
- <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
+ <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Fuente</span><b>${esc(TASAS.fuente||"")}${TASAS.fecha?" · "+esc(TASAS.fecha):""}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
  <div class="card" id="zBold" style="margin-top:12px"><h3>Pago en línea con Bold</h3><p class="ts peq">Pague con tarjeta débito o crédito, PSE o Nequi. Su saldo se acredita solo apenas Bold confirme el pago. Valores en miles exactos, de $1.000 a $9.999.000.</p></div>
  <div class="card" id="zCons" style="display:none;margin-top:12px"><h3>¿Dónde transferir?</h3><div class="det"><span>Titular</span><b>SKYNETGENESIS S.A.S.</b></div><div class="det"><span>NIT</span><b>902115017-1</b></div><div class="det"><span>Llave Bre-B (cuenta Bold)</span><b>@boldsgs5017</b></div><p class="ts peq" style="margin-top:8px">Transfiera desde su banco o Nequi a esta llave y escriba abajo el número de la transferencia.</p></div>
  <div class="card" id="zEfec" style="display:none;margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">En la oficina de SkyNet Genesis: Calle 22 No. 18-18, Santa Marta. Pida su recibo de caja y escriba abajo su número.</p></div>
@@ -322,7 +326,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   <span class="chip ${u.verificado?"ok":""}">${u.verificado?ic("check",'style="width:14px;height:14px"')+" Identidad verificada":"Verificación de identidad pendiente"}</span></div>
  <div class="card niveles"><h3>Niveles de tarjeta</h3><p class="ts peq">Su tarjeta sube de nivel según el saldo que maneje.</p>${NIVELES.map((x,i)=>`<div class="mov"><span class="mini" style="${fondo(x.n)}"></span><div class="q"><b>${x.n}</b>${x===nivel(saldo)?' <span class="chip ok">Su nivel</span>':""}<br><small>${i<3?"Desde "+f2(x.d)+" hasta "+f2(NIVELES[i+1].d-0.01):"Desde "+f2(x.d)} SGUSD · Límite ${x.lim}</small></div></div>`).join("")}</div>
  <div class="card">
-  <button class="opc" id="bPin"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>Cambiar PIN</b><br><small class="ts">Se pide en cada envío y retiro</small></span>${ic("chev")}</button>
+  <label class="opc" style="display:flex;align-items:center;gap:12px;cursor:pointer"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>Moneda de mi país</b><br><small class="ts">Para ver su saldo en su moneda, a la tasa del día</small></span><select id="selMon" style="max-width:150px">${Object.keys(TASAS.monedas).filter(k=>NOMBRES_MON[k]).map(k=>`<option value="${k}" ${k===MON?"selected":""}>${NOMBRES_MON[k]}</option>`).join("")}</select></label><button class="opc" id="bPin"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>Cambiar PIN</b><br><small class="ts">Se pide en cada envío y retiro</small></span>${ic("chev")}</button>
   <button class="opc" id="bHuella"><span class="burbuja b-az">${ic("finger")}</span><span class="q"><b>Huella o rostro</b><br><small class="ts">Registre este dispositivo para confirmar sin PIN</small></span>${ic("chev")}</button>
  </div>
  <div class="card">
@@ -333,6 +337,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
  </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.7</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
  $("#bPin").onclick=cambiarPin;
+ if($("#selMon"))$("#selMon").onchange=e=>{MON=e.target.value;try{localStorage.setItem("sgusd-moneda",MON)}catch(x){}aviso("Moneda: "+NOMBRES_MON[MON])};
  $("#bHuella").onclick=async()=>{if(!WA()||!window.PublicKeyCredential)return aviso("Este navegador no permite huella");
   try{const op=await api("/api/huella/registro/opciones",{});const resp=await WA().startRegistration({optionsJSON:op});
    pedirFactor("Confirme con su PIN",async f=>{if(!f.pin)throw new Error("Para registrar la huella use su PIN");await api("/api/huella/registro/verificar",{respuesta:resp,pin:f.pin});aviso("Huella registrada en este dispositivo")})}
@@ -465,6 +470,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  const lento=setTimeout(()=>espera&&espera.classList.add("ver"),1200);
  let ok=false;for(let i=0;i<20&&!ok;i++){try{const r=await fetch(API+"/health",{cache:"no-store"});ok=r.ok}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,3000))}
  clearTimeout(lento);espera&&espera.remove();
+ if(ok){try{const x=await fetch(API+"/api/tasas").then(r=>r.json());if(x&&x.cop){TASAS=x;TASA=x.cop;TASAS.monedas.COP=x.cop}}catch(e){}}
  if(ok){try{const v=await fetch(API+"/api/verificacion").then(r=>r.json());RED={base:v.explorador||RED.base,contrato:v.contrato||null}}catch(e){}}
  if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
  const refBold=new URLSearchParams(location.search).get("bold-order-id");

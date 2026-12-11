@@ -288,7 +288,7 @@ const MEDIOS=["Efectivo en oficina","Consignación bancaria","Transferencia inte
 const MOTIVOS=["Corrección de un depósito equivocado","Devolución del dinero al usuario","Orden de autoridad competente"];
 let A={};
 async function superadmin(){if(!admin())return inicio();
- try{const sup=S.u.rol==="superadmin";const [r,us,so,bi]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]})]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup}}catch(e){return aviso(e.message)}
+ try{const sup=S.u.rol==="superadmin";const [r,us,so,bi,ve]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]}),api("/api/verificacion").catch(()=>({}))]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup,ve}}catch(e){return aviso(e.message)}
  const {r,us,so,bi,sup}=A,e=Number(r.circulacion)+Number(r.comisiones),res=Number(r.reserva),cob=e?Math.min(res/e,1):1,pct=e?Math.round(res/e*1000)/10:100;
  ver(`<div class="top"><div class="esp"><small class="ts">SkyNet Genesis</small><h1 style="margin:0">Panel de control</h1></div><button class="redondo" data-ir="inicio" aria-label="Mi billetera">${ic("home")}</button><button class="redondo" id="bSal" aria-label="Salir">${ic("out")}</button></div><div class="cont">
  <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(r.circulacion)}</b></div><div class="ancho"><small>Reserva en dólares</small><b class="num">${f2(r.reserva)}</b></div><div><small>Comisiones ganadas</small><b class="num" style="color:var(--ok)">${f2(r.comisiones)}</b></div><div><small>Usuarios</small><b class="num">${r.usuarios}</b></div></div>
@@ -302,7 +302,7 @@ async function superadmin(){if(!admin())return inicio();
  <div class="fila" style="margin-top:14px"><button class="btn" id="bDep">${ic("plus")} Depositar</button>${sup?`<button class="btn sec" id="bRev">Revertir saldo</button>`:""}</div>
  ${sup?`<h3 style="margin-top:18px">Bitácora de seguridad</h3>
  ${bi.length?bi.slice(0,8).map(x=>`<div class="mov"><span class="burbuja b-az">${ic("lock")}</span><div class="q"><b>${esc(x.accion)}</b><small>${esc(x.detalle)}</small><br><small>#${x.n} · ${esc(fecha(x.creado))} · ${esc(x.actor)} · sello ${esc(String(x.sello).slice(0,10))}…</small></div></div>`).join(""):'<p class="ts">Aún no hay registros.</p>'}
- <div class="fila" style="margin-top:10px"><button class="btn sec" id="bVerif">${ic("shield")} Verificar bitácora</button><button class="btn sec" id="bAnc">${ic("globe")} Sellar en Polygon</button></div>`:""}</div>
+ <div class="fila" style="margin-top:10px"><button class="btn sec" id="bVerif">${ic("shield")} Verificar bitácora</button><button class="btn sec" id="bAnc">${ic("globe")} Sellar en Polygon</button></div>${A.ve&&A.ve.billetera?`<p class="ts peq" style="margin-top:8px;word-break:break-all">Billetera de sellos: <a href="https://amoy.polygonscan.com/address/${esc(A.ve.billetera)}">${esc(A.ve.billetera)}</a> <button class="btn sec" id="bCopB" style="width:auto;min-height:32px;padding:2px 10px;display:inline-flex">Copiar</button>${A.ve.tx?` · <a href="${esc(A.ve.enlace)}">último sello</a>`:""}</p>`:""}`:""}</div>
  <div class="card"><h3>Usuarios</h3>${us.map(u=>`<div class="mov">${av(u.nombre)}<div class="q"><b>${esc(u.nombre)}</b><small>${esc(u.email)} · <span class="num">${f2(u.saldo)}</span> SGUSD</small><br><span class="chip ${u.congelada?"no":"ok"}">${u.congelada?"Congelada":u.rol==="usuario"?"Activa":u.rol}</span></div>${sup&&u.email!==S.u.email?`<button class="btn sec" data-cong="${esc(u.email)}" data-v="${u.congelada?0:1}" style="width:auto;min-height:44px;padding:8px 12px">${u.congelada?"Descongelar":"Congelar"}</button>`:""}</div>`).join("")}</div>
  <p class="peq" style="margin-top:10px"><a href="https://amoy.polygonscan.com/token/${CONTRATO}">Contrato en Polygon: ${CONTRATO.slice(0,10)}…</a></p></div>`);
  $("#bSal").onclick=salir;
@@ -314,6 +314,7 @@ async function superadmin(){if(!admin())return inicio();
  $$("[data-rech]").forEach(b=>b.onclick=()=>resolver(so.find(s=>s.codigo===b.dataset.rech),false));
  $("#bDep").onclick=()=>formTesoreria("dep");$("#bRev").onclick=()=>formTesoreria("rev");
  $("#bVerif").onclick=()=>ocupado($("#bVerif"),async()=>{const v=await api("/api/admin/bitacora/verificar");aviso(v.integra?`✓ Bitácora íntegra: ${v.registros} registros sin alterar`:`⚠ ALERTA: el registro #${v.registro} fue alterado`)});
+ if($("#bCopB"))$("#bCopB").onclick=async()=>{try{await navigator.clipboard.writeText(A.ve.billetera);aviso("Dirección copiada")}catch(e){aviso(A.ve.billetera)}};
  $("#bAnc").onclick=()=>ocupado($("#bAnc"),async()=>{const a=await api("/api/admin/anclar",{});if(a.tx){aviso("Sello publicado en Polygon");window.open("https://amoy.polygonscan.com/tx/"+a.tx,"_blank","noopener")}else aviso(a.motivo||"Nada nuevo que sellar")});
 }
 function resolver(s,aprobar){

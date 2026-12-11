@@ -190,25 +190,38 @@ function recibir(){const u=S.u;ver(barra("Recibir SGUSD","inicio")+`<div class="
 }
 
 /* ---------- Recargar ---------- */
-function recargar(){let met="Efectivo en oficina";ver(barra("Recargar saldo","inicio")+`<div class="cont">
+function recargar(){let met="Bold";ver(barra("Recargar saldo","inicio")+`<div class="cont">
  <div class="monto"><label for="pc" style="margin:0">Valor en pesos</label><input id="pc" class="num" type="number" inputmode="numeric" min="1000" step="1000" value="100000"></div>
  <div class="rapidos">${[1000,50000,100000,500000,1000000].map(n=>`<button data-r="${n}">${cop(n)}</button>`).join("")}</div>
- <h3>Medio de pago</h3><div class="metodos">${["Efectivo en oficina","Consignación bancaria"].map(m=>`<button data-m="${m}" class="${m===met?"on":""}">${m}</button>`).join("")}</div>
+ <h3>Medio de pago</h3><div class="metodos">${[["Bold","Bold: tarjeta, PSE o Nequi"],["Consignación bancaria","Transferencia a llave Bre-B"],["Efectivo en oficina","Efectivo en oficina"]].map(([m,t])=>`<button data-m="${m}" class="${m===met?"on":""}">${t}</button>`).join("")}</div>
  <div class="card" style="margin-top:14px"><div class="det"><span>Recibe</span><b class="num" id="pr"></b></div><div class="det"><span>Cambio aplicado</span><b class="num">1 USD = ${cop(TASA)}</b></div><div class="det"><span>Comisión</span><b>$0</b></div></div>
- <label for="pref">Número de recibo o de consignación</label><input id="pref" maxlength="60" placeholder="Ej. Recibo 0458 o consignación 99812">
- <div class="card" id="zCons" style="display:none;margin-top:12px"><h3>¿Dónde consignar?</h3><div class="det"><span>Titular</span><b>SKYNETGENESIS S.A.S.</b></div><div class="det"><span>NIT</span><b>902115017-1</b></div><div class="det"><span>Llave Bre-B (cuenta Bold)</span><b>@boldsgs5017</b></div><p class="ts peq" style="margin-top:8px">Transfiera desde su banco o Nequi a esta llave y escriba abajo el número de la transferencia.</p></div>
- <div class="card" id="zEfec" style="margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">En la oficina de SkyNet Genesis: Calle 22 No. 18-18, Santa Marta. Pida su recibo de caja y escriba abajo su número.</p></div>
- <p class="ts peq">Un administrador revisa el comprobante y acredita su saldo. Verá el estado en sus solicitudes.</p>
- <button class="btn" id="bPag">${ic("send")} Enviar para revisión</button>
+ <div class="card" id="zBold" style="margin-top:12px"><h3>Pago en línea con Bold</h3><p class="ts peq">Pague con tarjeta débito o crédito, PSE o Nequi. Su saldo se acredita solo apenas Bold confirme el pago. Valores en miles exactos, de $1.000 a $9.999.000.</p></div>
+ <div class="card" id="zCons" style="display:none;margin-top:12px"><h3>¿Dónde transferir?</h3><div class="det"><span>Titular</span><b>SKYNETGENESIS S.A.S.</b></div><div class="det"><span>NIT</span><b>902115017-1</b></div><div class="det"><span>Llave Bre-B (cuenta Bold)</span><b>@boldsgs5017</b></div><p class="ts peq" style="margin-top:8px">Transfiera desde su banco o Nequi a esta llave y escriba abajo el número de la transferencia.</p></div>
+ <div class="card" id="zEfec" style="display:none;margin-top:12px"><h3>Pago en efectivo</h3><p class="ts peq">En la oficina de SkyNet Genesis: Calle 22 No. 18-18, Santa Marta. Pida su recibo de caja y escriba abajo su número.</p></div>
+ <div id="zRef" style="display:none"><label for="pref">Número de recibo o de transferencia</label><input id="pref" maxlength="60" placeholder="Ej. Recibo 0458 o transferencia 99812">
+ <p class="ts peq">Un administrador revisa el comprobante y acredita su saldo. Verá el estado en sus solicitudes.</p></div>
+ <button class="btn" id="bPag">${ic("lock")} Pagar con Bold</button>
  ${pendientes().filter(s=>s.tipo==="recarga").length?`<div class="card" style="margin-top:14px"><h3>Recargas en revisión</h3>${pendientes().filter(s=>s.tipo==="recarga").map(s=>`<div class="det"><span>${esc(s.medio)} · ${esc(s.soporte)}</span><b class="num">${f2(s.monto)} SGUSD</b></div>`).join("")}</div>`:""}</div>`);
  const calc=()=>$("#pr").textContent=f2(Math.floor(($("#pc").value||0)*100/TASA)/100)+" SGUSD";calc();$("#pc").oninput=calc;
  $$("[data-r]").forEach(b=>b.onclick=()=>{$("#pc").value=b.dataset.r;calc()});
- $$("[data-m]").forEach(b=>b.onclick=()=>{met=b.dataset.m;$$("[data-m]").forEach(x=>x.classList.toggle("on",x===b));$("#zCons").style.display=met==="Consignación bancaria"?"":"none";$("#zEfec").style.display=met==="Efectivo en oficina"?"":"none"});
+ $$("[data-m]").forEach(b=>b.onclick=()=>{met=b.dataset.m;$$("[data-m]").forEach(x=>x.classList.toggle("on",x===b));$("#zCons").style.display=met==="Consignación bancaria"?"":"none";$("#zEfec").style.display=met==="Efectivo en oficina"?"":"none";$("#zBold").style.display=met==="Bold"?"":"none";$("#zRef").style.display=met==="Bold"?"none":"";$("#bPag").innerHTML=met==="Bold"?ic("lock")+" Pagar con Bold":ic("send")+" Enviar para revisión"});
  $("#bPag").onclick=()=>ocupado($("#bPag"),async()=>{const p=Math.round(Number($("#pc").value));if(!(p>=1000))throw new Error("Escriba un valor válido");
-  const ref=$("#pref").value.trim();if(ref.length<3)throw new Error("Escriba el número del recibo o de la consignación");
+  if(met==="Bold"){if(p%1000||p>9999000)throw new Error("Con Bold use miles exactos, hasta $9.999.000");const f=await api("/api/recargas/bold",{pesos:p});return abrirBold(f)}
+  const ref=$("#pref").value.trim();if(ref.length<3)throw new Error("Escriba el número del recibo o de la transferencia");
   const r=await api("/api/recargas",{pesos:p,medio:met,soporte:ref});await refrescar();
   exito("Recarga en revisión",`${f2(r.monto)} SGUSD`,[["Solicitud",r.codigo],["Medio",met],["Comprobante",ref],["Estado","Pendiente de aprobación"]])});
 }
+
+function abrirBold(f){const d=document.createElement("div");d.className="velo";
+ d.innerHTML=`<div class="hoja" role="dialog" aria-label="Pagar con Bold"><h2>Pagar ${cop(f.valor)}</h2><p class="ts">Recibirá <b>${f2(f.monto)} SGUSD</b>. Pago seguro con Bold: tarjeta, PSE o Nequi. Al terminar, Bold lo devuelve aquí y su saldo se acredita solo.</p><div id="boldBox" style="min-height:60px;display:flex;justify-content:center;margin:14px 0"><span class="ts">Cargando el botón de pago…</span></div><button class="btn sec" data-x="1">Cerrar</button></div>`;
+ document.body.appendChild(d);d.querySelector("[data-x]").onclick=()=>{d.remove();refrescar().then(()=>notif())};
+ const s=document.createElement("script");s.src="https://checkout.bold.co/library/boldPaymentButton.js";s.setAttribute("data-bold-button","dark-L");
+ const at={"data-order-id":f.orderId||f.order_id||f.orden,"data-currency":f.currency||"COP","data-amount":String(f.amount||f.valor),"data-api-key":f.apiKey||f.api_key||f.llave,"data-integrity-signature":f.signature||f.integritySignature||f.firma,"data-redirection-url":f.redirectionUrl||f.redirection_url||(location.origin+"/"),"data-description":f.description||f.descripcion||"Recarga Dólar SkyNet Genesis"};
+ Object.entries(at).forEach(([k,v])=>{if(v)s.setAttribute(k,v)});const b=d.querySelector("#boldBox");b.innerHTML="";b.appendChild(s)}
+async function volverDeBold(ref){try{let r={estado:"pendiente"};for(let i=0;i<4&&r.estado==="pendiente";i++){r=await api("/api/bold/volver?ref="+encodeURIComponent(ref));if(r.estado==="pendiente")await new Promise(x=>setTimeout(x,3000))}
+ await refrescar();history.replaceState(null,"",location.pathname);
+ if(r.estado==="aplicado")exito("Recarga acreditada","✓",[["Medio","Bold"],["Referencia",ref],["Saldo",f2(S.u.saldo)+" SGUSD"]]);
+ else aviso(r.estado==="revisar"?"Recibimos su pago y lo estamos revisando":"Bold aún no confirma el pago; se acreditará solo en unos minutos")}catch(e){aviso(e.message)}}
 
 /* ---------- Retirar ---------- */
 function retirar(){ver(barra("Retirar a su banco","inicio")+`<div class="cont">
@@ -241,8 +254,8 @@ async function actividad(f="todo"){const l=S.mov.filter(m=>f==="todo"||(f==="in"
 }
 
 /* ---------- Solicitudes ---------- */
-function notif(){const l=S.sol;const est={pendiente:["En revisión",""],aprobada:["Aprobada","ok"],rechazada:["Rechazada","no"]};
- ver(barra("Mis solicitudes","inicio")+`<div class="cont"><div class="card">${l.length?l.map(s=>`<div class="mov"><span class="burbuja b-az">${ic(s.tipo==="retiro"?"bank":"plus")}</span><div class="q"><b>${s.tipo==="retiro"?"Retiro":"Recarga"} · ${f2(s.monto)} SGUSD</b><small>${esc(s.codigo)} · ${esc(fecha(s.creado))}</small>${s.motivo?`<br><small>${esc(s.motivo)}</small>`:""}</div><span class="chip ${est[s.estado]?.[1]||""}">${est[s.estado]?.[0]||esc(s.estado)}</span></div>`).join(""):'<p class="ts">No tiene solicitudes.</p>'}</div></div>`)}
+function notif(){const l=S.sol;const est={pendiente:["En proceso",""],aprobada:["Aprobada","ok"],rechazada:["Rechazada","no"]};
+ ver(barra("Mis solicitudes","inicio")+`<div class="cont"><div class="card">${l.length?l.map(s=>`<div class="mov"><span class="burbuja b-az">${ic(s.tipo==="retiro"?"bank":"plus")}</span><div class="q"><b>${s.tipo==="retiro"?"Retiro":s.tipo==="bold"?"Recarga Bold":"Recarga"} · ${f2(s.monto)} SGUSD</b><small>${esc(s.codigo)} · ${esc(fecha(s.creado))}</small>${s.motivo?`<br><small>${esc(s.motivo)}</small>`:""}</div><span class="chip ${est[s.estado]?.[1]||""}">${est[s.estado]?.[0]||esc(s.estado)}</span></div>`).join(""):'<p class="ts">No tiene solicitudes.</p>'}</div></div>`)}
 
 /* ---------- Perfil ---------- */
 function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 style="margin:0">Perfil</h1></div><div class="cont">
@@ -386,7 +399,9 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  let ok=false;for(let i=0;i<20&&!ok;i++){try{const r=await fetch(API+"/health",{cache:"no-store"});ok=r.ok}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,3000))}
  clearTimeout(lento);espera&&espera.remove();
  if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
- if(S.token){try{await cargar();return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}
+ const refBold=new URLSearchParams(location.search).get("bold-order-id");
+ if(S.token){try{await cargar();if(refBold){inicio();return volverDeBold(refBold)}return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}
+ if(refBold){try{await fetch(API+"/api/bold/volver?ref="+encodeURIComponent(refBold))}catch(e){}}
  bienvenida();
 })();
 }

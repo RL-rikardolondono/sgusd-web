@@ -19,6 +19,7 @@ const COLS=["#1866B0","#0B508B","#2E86C1","#3D5AFE","#00838F","#5B6FD6"];
 const color=s=>COLS[[...String(s||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
 const P={home:"M3 11l9-8 9 8M5 10v10h14V10",send:"M4 12h14M13 6l6 6-6 6",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6",plus:"M12 5v14M5 12h14",bank:"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18",bell:"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",eyeoff:"M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",lock:"M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",back:"M15 5l-7 7 7 7",check:"M5 12l5 5 9-10",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",down:"M17 7L7 17M7 9v8h8",up:"M7 17L17 7M9 7h8v8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",copy:"M9 9h11v11H9zM5 15H4V4h11v1",finger:"M12 11v4M8.5 7.5A5 5 0 0 1 17 11v2M7 11a5 5 0 0 0 0 0v3a7 7 0 0 0 1 3.5M12 3a8 8 0 0 1 8 8v1M4 13v-2a8 8 0 0 1 2-5.3M15 14v1a8 8 0 0 1-1.2 4.2",chev:"M9 6l6 6-6 6",doc:"M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",dl:"M12 4v11M7 10l5 5 5-5M5 20h14"};
 const ic=(n,s="")=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${s}><path d="${P[n]}"/></svg>`;
+const SIMB=w=>`<svg width="${w}" height="${w}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="0,0 68,0 68,30 30,30 30,68 0,68" fill="currentColor"/><polygon points="100,100 32,100 32,70 70,70 70,32 100,32" fill="currentColor"/><rect x="35" y="35" width="30" height="30" fill="#B8912A"/></svg>`;
 const LOGO=`<svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><polygon points="0,0 68,0 68,30 30,30 30,68 0,68" fill="#FFFFFF"/><polygon points="100,100 32,100 32,70 70,70 70,32 100,32" fill="#FFFFFF"/><rect x="35" y="35" width="30" height="30" fill="#B8912A"/></svg>`;
 document.documentElement.dataset.tema="oscuro";
 
@@ -94,7 +95,7 @@ const TINTA={Classic:"#FFFFFF",Gold:"#3B2D0C",Platinum:"#26303B",Black:"#E6CC85"
 const fondo=n=>`background:#0B1724 url(${FOTO[n]}) center/cover no-repeat;color:${TINTA[n]}`;
 function tarjetaHTML(nombre,saldo,ojo){
  const s=oculto?"••••••":f2(saldo),nv=nivel(saldo);
- return `<div class="tarjeta foto ${nv.k}" style="${fondo(nv.n)}"><div class="sup"><span class="marca">${LOGO}SGUSD <span class="nivel">${nv.n.toUpperCase()}</span></span>${ojo?`<button class="ojo" id="bOjo" aria-label="${oculto?"Mostrar":"Ocultar"} saldo">${ic(oculto?"eye":"eyeoff")}</button>`:''}</div>
+ return `<div class="tarjeta foto ${nv.k}" style="${fondo(nv.n)}"><div class="sup"><span class="marca">${SIMB(26)}<span class="mcard">SGUSD</span> <span class="nivel">${nv.n.toUpperCase()}</span></span>${ojo?`<button class="ojo" id="bOjo" aria-label="${oculto?"Mostrar":"Ocultar"} saldo">${ic(oculto?"eye":"eyeoff")}</button>`:''}</div>
  <div class="lbl">Saldo disponible</div>
  <div class="cifra num" style="${s.length>14?"font-size:clamp(20px,6.4vw,28px)":""}">${s}<small>SGUSD</small></div>
  <div class="inf"><span>${esc(nombre)}</span><span class="num">${oculto?"≈ ••••":"≈ "+enLocal(saldo)}</span></div></div>`;
@@ -149,8 +150,8 @@ function bienvenida(){ver(`
   <div><div class="bceja">Tarjetas</div><h2>Una tarjeta para cada <b>etapa de su patrimonio</b></h2><p class="bts">Su tarjeta virtual sube de nivel según el saldo que maneje. No tiene costo.</p>
    <ul class="bniv">${NIVELES.map((x,i)=>`<li><span class="mini" style="${fondo(x.n)}"></span><b>${x.n}</b><small>${i<3?"desde "+f2(x.d).replace(",00",""):"desde 1.000.000"} SGUSD</small></li>`).join("")}</ul></div>
   <div class="billetera" aria-label="Tarjetas Classic, Gold, Platinum y Black">
-   ${NIVELES.map((x,i)=>`<div class="c" style="${fondo(x.n)};top:${i*44}px;z-index:${i+1};animation-delay:${.15*i}s"><div class="sup"><span>SGUSD</span><span class="nivel">${x.n.toUpperCase()}</span></div><span class="num4">•••• ${["4821","7302","1958","0007"][i]}</span></div>`).join("")}
-   <div class="bolsillo"><span>SKYNET GENESIS</span></div>
+   ${NIVELES.map((x,i)=>`<div class="c" style="${fondo(x.n)};top:${i*44}px;z-index:${i+1};animation-delay:${.15*i}s"><div class="sup"><span class="mcard">${SIMB(22)}SGUSD</span><span class="nivel">${x.n.toUpperCase()}</span></div><span class="num4">•••• ${["4821","7302","1958","0007"][i]}</span></div>`).join("")}
+   <div class="bolsillo"><span class="mbol">${SIMB(22)}SkyNet Genesis</span></div>
   </div>
  </div></section>
 

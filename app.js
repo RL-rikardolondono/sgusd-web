@@ -5,7 +5,9 @@ let TASAS={cop:4000,fuente:"tasa fija",monedas:{USD:1,COP:4000}};
 const NOMBRES_MON={COP:"Peso colombiano",MXN:"Peso mexicano",PEN:"Sol peruano",ARS:"Peso argentino",CLP:"Peso chileno",BRL:"Real brasileño",VES:"Bolívar",DOP:"Peso dominicano",GTQ:"Quetzal",CRC:"Colón",PAB:"Balboa",EUR:"Euro",USD:"Dólar"};
 let MON=(()=>{try{return localStorage.getItem("sgusd-moneda")||"COP"}catch(e){return "COP"}})();
 const enLocal=v=>{const r=TASAS.monedas[MON]||TASAS.monedas.COP||TASA;const n=v*r;return MON==="USD"?"US$"+n.toLocaleString("es-CO",{maximumFractionDigits:2}):new Intl.NumberFormat("es-CO",{style:"currency",currency:MON,maximumFractionDigits:n<100?2:0}).format(n)};
-let RED={base:"https://amoy.polygonscan.com",contrato:CONTRATO};
+let RED={base:"https://polygonscan.com",contrato:null};
+let VERIF=null; // último sello público (billetera de sellos, sin montos)
+const urlVerif=()=>VERIF&&VERIF.enlace?VERIF.enlace:"";
 const urlMoneda=()=>RED.contrato?RED.base+"/token/"+RED.contrato:RED.base;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -178,12 +180,12 @@ function bienvenida(){ver(`
  <footer class="bpie"><div class="envol bpg">
   <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
   <div><b>Contacto</b><p><a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a></p><p class="peq"><a href="#" id="bSocios">Acceso socios</a></p></div>
-  <div><b>Billetera</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Crear billetera</a><br><a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon</a></p></div>
+  <div><b>Billetera</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Crear billetera</a><br>${urlVerif()?`<a href="${esc(urlVerif())}" target="_blank" rel="noopener">Verificar en Polygon</a>`:""}</p></div>
  </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>
 </div>`);
  document.body.classList.add("ancho");
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
- api("/api/transparencia").then(t=>{const z=$("#zTransp");if(z)z.innerHTML=(t.respaldada?`<span class="chip ok">✓ Respaldo 1 a 1 verificado · ${t.cobertura}%</span>`:`<span class="chip no">Verificación en curso</span>`)+(t.sello?` <span class="ts">Último sello en Polygon: ${esc(fecha(t.sello.fecha))}</span>`:"")}).catch(()=>{});
+ api("/api/transparencia").then(t=>{const z=$("#zTransp");if(z)z.innerHTML=(t.respaldada?`<span class="chip ok">✓ Respaldo 1 a 1 verificado · ${t.cobertura}%</span>`:`<span class="chip no">Verificación en curso</span>`)+(t.sello?` <span class="ts">Último sello en Polygon: ${esc(fecha(t.sello.fecha))}</span>`:"")+(t.verificar&&t.verificar.enlace?` <a class="chip ok" style="text-decoration:none" href="${esc(t.verificar.enlace)}" target="_blank" rel="noopener">Verificar en Polygon ↗</a>`:"")}).catch(()=>{});
  $("#bSocios").onclick=e=>{e.preventDefault();accesoSocios()};
  const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():superadmin()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
@@ -334,9 +336,9 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
  <div class="card">
   ${admin()?`<button class="opc" data-ir="superadmin"><span class="burbuja b-az">${ic("chart")}</span><span class="q"><b>Panel de control</b><br><small class="ts">Tesorería y seguridad</small></span>${ic("chev")}</button>`:""}
   <a class="opc" style="text-decoration:none;color:inherit" href="mailto:soporte.sgusd@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">soporte.sgusd@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
-  <a class="opc" style="text-decoration:none;color:inherit" href="${urlMoneda()}" target="_blank" rel="noopener"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>La moneda en Polygon</b><br><small class="ts">Contrato público y verificable</small></span>${ic("chev")}</a>
+  ${urlVerif()?`<a class="opc" style="text-decoration:none;color:inherit" href="${esc(urlVerif())}" target="_blank" rel="noopener"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>Verificar en Polygon</b><br><small class="ts">Último sello público de la bitácora</small></span>${ic("chev")}</a>`:""}
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
- </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.8</p></div>`,"perfil");
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.9</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
  $("#bPin").onclick=cambiarPin;
  if($("#selMon"))$("#selMon").onchange=e=>{MON=e.target.value;try{localStorage.setItem("sgusd-moneda",MON)}catch(x){}aviso("Moneda: "+NOMBRES_MON[MON])};
@@ -380,7 +382,7 @@ const MEDIOS=["Efectivo en oficina","Consignación bancaria","Transferencia inte
 const MOTIVOS=["Corrección de un depósito equivocado","Devolución del dinero al usuario","Orden de autoridad competente"];
 let A={};
 async function superadmin(){if(!admin())return inicio();
- try{const sup=S.u.rol==="superadmin";const [r,us,so,bi,ve]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]}),api("/api/verificacion").catch(()=>({}))]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup,ve};if(ve&&ve.explorador)RED={base:ve.explorador,contrato:ve.contrato||null}}catch(e){return aviso(e.message)}
+ try{const sup=S.u.rol==="superadmin";const [r,us,so,bi,ve]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]}),(sup?api("/api/admin/verificacion"):Promise.resolve({})).catch(()=>({}))]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup,ve};if(ve&&ve.explorador)RED={base:ve.explorador,contrato:ve.contrato||null}}catch(e){return aviso(e.message)}
  const {r,us,so,bi,sup}=A,e=Number(r.circulacion)+Number(r.comisiones),res=Math.min(Number(r.reserva),Number(r.reserva_cert??r.reserva)),cob=e?Math.min(res/e,1):1,pct=e?Math.round(res/e*1000)/10:100;
  ver(`<div class="top"><div class="esp"><small class="ts">SkyNet Genesis</small><h1 style="margin:0">Panel de control</h1></div><button class="redondo" data-ir="inicio" aria-label="Mi billetera">${ic("home")}</button><button class="redondo" id="bSal" aria-label="Salir">${ic("out")}</button></div><div class="cont">
  <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(r.circulacion)}</b></div><div class="ancho"><small>Reserva en dólares</small><b class="num">${f2(r.reserva)}</b></div><div><small>Comisiones ganadas</small><b class="num" style="color:var(--ok)">${f2(r.comisiones)}</b></div><div><small>Usuarios</small><b class="num">${r.usuarios}</b></div></div>
@@ -397,7 +399,7 @@ async function superadmin(){if(!admin())return inicio();
  <div class="fila" style="margin-top:14px"><button class="btn" id="bDep">${ic("plus")} Depositar</button>${sup?`<button class="btn sec" id="bRev">Revertir saldo</button>`:""}</div>
  ${sup?`<h3 style="margin-top:18px">Bitácora de seguridad</h3>
  ${bi.length?bi.slice(0,8).map(x=>`<div class="mov"><span class="burbuja b-az">${ic("lock")}</span><div class="q"><b>${esc(x.accion)}</b><small>${esc(x.detalle)}</small><br><small>#${x.n} · ${esc(fecha(x.creado))} · ${esc(x.actor)} · sello ${esc(String(x.sello).slice(0,10))}…</small></div></div>`).join(""):'<p class="ts">Aún no hay registros.</p>'}
- <div class="fila" style="margin-top:10px"><button class="btn sec" id="bVerif">${ic("shield")} Verificar bitácora</button><button class="btn sec" id="bAnc">${ic("globe")} Sellar en Polygon</button></div>${A.ve&&A.ve.billetera?`<p class="ts peq" style="margin-top:8px;word-break:break-all">Billetera de sellos: <a href="${RED.base}/address/${esc(A.ve.billetera)}" target="_blank" rel="noopener">${esc(A.ve.billetera)}</a> <button class="btn sec" id="bCopB" style="width:auto;min-height:32px;padding:2px 10px;display:inline-flex">Copiar</button>${A.ve.tx?` · <a href="${esc(A.ve.enlace)}">último sello</a>`:""}</p>`:""}`:""}</div>
+ <div class="fila" style="margin-top:10px"><button class="btn sec" id="bVerif">${ic("shield")} Verificar bitácora</button><button class="btn sec" id="bAnc">${ic("globe")} Sellar en Polygon</button></div>${A.ve&&A.ve.billetera_sellos?`<p class="ts peq" style="margin-top:8px;word-break:break-all"><b>Billetera de sellos (pública)</b>: ${esc(A.ve.billetera_sellos)} <button class="btn sec" id="bCopB" style="width:auto;min-height:32px;padding:2px 10px;display:inline-flex">Copiar</button><br>Saldo para sellos: ${A.ve.saldo_sellos!=null?esc(Number(A.ve.saldo_sellos).toFixed(4))+" POL":"—"}${Number(A.ve.saldo_sellos)>0?"":" · <b>Sin POL</b>: mientras tanto sella la tesorería y el botón público «Verificar en Polygon» no aparece"}${A.ve.sello_publico?` · <a href="${esc(A.ve.sello_publico.enlace)}" target="_blank" rel="noopener">último sello público</a>`:""}</p>`:""}${A.ve&&A.ve.billetera?`<p class="ts peq" style="word-break:break-all"><b>Tesorería (privada, no se enlaza al público)</b>: ${esc(A.ve.billetera)}</p>`:""}`:""}</div>
  ${sup?`<div class="card" id="zCadena"><h3>Moneda en Polygon</h3><p class="ts peq">Consultando…</p></div>`:""}
  <div class="card"><h3>Usuarios</h3>${us.map(u=>`<div class="mov">${av(u.nombre)}<div class="q"><b>${esc(u.nombre)}</b><small>${esc(u.email)} · <span class="num">${f2(u.saldo)}</span> SGUSD</small><br><span class="chip ${u.congelada?"no":"ok"}">${u.congelada?"Congelada":u.rol==="usuario"?"Activa":u.rol}</span></div>${sup&&u.email!==S.u.email?`<button class="btn sec" data-cong="${esc(u.email)}" data-v="${u.congelada?0:1}" style="width:auto;min-height:44px;padding:8px 12px">${u.congelada?"Descongelar":"Congelar"}</button>`:""}</div>`).join("")}</div>
  <p class="peq" style="margin-top:10px">${RED.contrato?`<a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon: ${esc(RED.contrato.slice(0,10))}…</a>`:sup?`<button class="btn sec" id="bMoneda" style="width:auto">${ic("globe")} Publicar la moneda en Polygon</button>`:""}</p></div>`);
@@ -411,7 +413,7 @@ async function superadmin(){if(!admin())return inicio();
  $$("[data-rech]").forEach(b=>b.onclick=()=>resolver(so.find(s=>s.codigo===b.dataset.rech),false));
  $("#bDep").onclick=()=>formTesoreria("dep");$("#bRev").onclick=()=>formTesoreria("rev");
  $("#bVerif").onclick=()=>ocupado($("#bVerif"),async()=>{const v=await api("/api/admin/bitacora/verificar");aviso(v.integra?`✓ Bitácora íntegra: ${v.registros} registros sin alterar`:`⚠ ALERTA: el registro #${v.registro} fue alterado`)});
- if($("#bCopB"))$("#bCopB").onclick=async()=>{try{await navigator.clipboard.writeText(A.ve.billetera);aviso("Dirección copiada")}catch(e){aviso(A.ve.billetera)}};
+ if($("#bCopB"))$("#bCopB").onclick=async()=>{try{await navigator.clipboard.writeText(A.ve.billetera_sellos);aviso("Dirección copiada")}catch(e){aviso(A.ve.billetera_sellos)}};
  if($("#zCadena"))api("/api/admin/cadena").then(c=>{const z=$("#zCadena");if(!z)return;z.innerHTML=`<h3>Moneda en Polygon <span class="chip ${c.activa?"ok":"no"}">${c.activa?"Encendida":"Apagada"}</span></h3>
  <p class="ts peq">${c.activa?"Cada recarga crea SGUSD en Polygon y cada retiro los destruye; el total en Polygon se iguala al de la app cada 10 minutos.":"Los saldos viven solo en la app. Encender solo con el visto bueno del abogado."}</p>
  <div class="mov"><div class="q"><b>En la app</b><small>${esc(c.objetivo)} SGUSD</small></div><div class="q"><b>En Polygon</b><small>${c.suministro==null?"—":esc(c.suministro)+" SGUSD"}</small></div></div>
@@ -419,7 +421,7 @@ async function superadmin(){if(!admin())return inicio();
  <button class="btn ${c.activa?"sec":""}" id="bCadena" style="margin-top:10px">${c.activa?"Apagar moneda en Polygon":"Encender moneda en Polygon"}</button>`;
  $("#bCadena").onclick=()=>{if(!c.activa&&!confirmarTexto())return;pedirFactor(c.activa?"Apagar moneda en Polygon":"Encender moneda en Polygon",async f=>{const r=await api("/api/admin/cadena",{activar:!c.activa,...f});aviso(r.activa?"Encendida · "+(r.estado||""):"Apagada");superadmin()})}}).catch(e=>{const z=$("#zCadena");if(z)z.innerHTML='<h3>Moneda en Polygon</h3><p class="ts peq">'+esc(e.message)+'</p>'});
  if($("#bMoneda"))$("#bMoneda").onclick=()=>pedirFactor("Publicar la moneda en Polygon",async f=>{const r=await api("/api/admin/contrato",f);RED.contrato=r.contrato;aviso("Moneda publicada en Polygon");superadmin()});
- $("#bAnc").onclick=()=>ocupado($("#bAnc"),async()=>{const a=await api("/api/admin/anclar",{});if(a.tx){aviso("Sello publicado en Polygon");window.open(RED.base+"/tx/"+a.tx,"_blank","noopener")}else aviso(a.motivo||"Nada nuevo que sellar")});
+ $("#bAnc").onclick=()=>ocupado($("#bAnc"),async()=>{const a=await api("/api/admin/anclar",{});if(a.tx){aviso(a.publico?"Sello público en Polygon":"Sello hecho con la tesorería (la billetera de sellos no tiene POL)");window.open(RED.base+"/tx/"+a.tx,"_blank","noopener")}else aviso(a.motivo||"Nada nuevo que sellar")});
 }
 function resolver(s,aprobar){
  ver(barra(aprobar?"Aprobar solicitud":"Rechazar solicitud","superadmin")+`<div class="cont"><div class="card"><h2>${aprobar?"Aprobar":"Rechazar"} ${s.tipo} de ${f2(s.monto)} SGUSD</h2>
@@ -522,7 +524,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  let ok=false;for(let i=0;i<20&&!ok;i++){try{const r=await fetch(API+"/health",{cache:"no-store"});ok=r.ok}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,3000))}
  clearTimeout(lento);espera&&espera.remove();
  if(ok){try{const x=await fetch(API+"/api/tasas").then(r=>r.json());if(x&&x.cop){TASAS=x;TASA=x.cop;TASAS.monedas.COP=x.cop}}catch(e){}}
- if(ok){try{const v=await fetch(API+"/api/verificacion").then(r=>r.json());RED={base:v.explorador||RED.base,contrato:v.contrato||null}}catch(e){}}
+ if(ok){try{const v=await fetch(API+"/api/verificacion").then(r=>r.json());RED.base=v.explorador||RED.base;VERIF=v.sello||null}catch(e){}}
  if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
  const refBold=new URLSearchParams(location.search).get("bold-order-id");
  if(S.token){try{await cargar();if(refBold){inicio();return volverDeBold(refBold)}return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}

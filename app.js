@@ -68,7 +68,7 @@ async function conHuella(){const op=await api("/api/huella/opciones",{});return 
 function confirmarTexto(){return window.confirm("¿Tiene el visto bueno del abogado? Al encender, las SGUSD de todos los usuarios se crearán en Polygon (red real).")}
 function pedirFactor(titulo,hacer){
  let v="";const d=document.createElement("div");d.className="velo";
- d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(titulo)}"><div style="text-align:center">${ic("lock",'style="width:30px;height:30px;color:var(--az)"')}<h2 style="margin-top:6px">${esc(titulo)}</h2><p class="ts peq">Escriba su PIN de 6 números</p></div>
+ d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(titulo)}"><div style="text-align:center">${ic("lock",'style="width:30px;height:30px;color:var(--az)"')}<h2 style="margin-top:6px">${esc(titulo)}</h2><p class="ts peq">Escriba su PIN</p></div>
  <div class="puntos">${"<i></i>".repeat(6)}</div>
  <div class="teclado">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-f="1" aria-label="Usar huella">${ic("finger",'style="width:26px;height:26px;color:var(--az)"')}</button><button data-n="0">0</button><button data-b="1" aria-label="Borrar">⌫</button></div>
  <button class="btn sec" style="margin-top:12px" data-x="1">Cancelar</button></div>`;
@@ -543,7 +543,7 @@ terminos:{t:"Términos y condiciones",h:`
 <h3>2. Qué es SGUSD</h3><p>SGUSD es un dólar digital: cada unidad equivale a un dólar de los Estados Unidos y está respaldada 1 a 1 por una reserva que la Empresa mantiene en dinero o en activos de valor estable. La Empresa guarda los saldos por cuenta de los usuarios (billetera custodiada) y registra el total en la red pública Polygon.</p>
 <p>La Empresa no es un banco ni una entidad vigilada por la Superintendencia Financiera de Colombia. SGUSD no es una cuenta de ahorros ni un depósito bancario.</p>
 <h3>3. Quién puede usarla</h3><p>Personas mayores de edad con capacidad legal, y empresas por medio de su representante. Cada usuario debe dar datos verdaderos y mantenerlos al día. La Empresa puede pedir documentos para verificar la identidad y el origen de los fondos, y negar o limitar el servicio cuando no se entreguen.</p>
-<h3>4. Seguridad de la cuenta</h3><p>El usuario es responsable de guardar en secreto su contraseña, su PIN de 6 números y su dispositivo. Toda operación confirmada con su PIN o su huella se entiende hecha por él. Si sospecha un uso indebido, debe escribir de inmediato al canal de atención para bloquear la billetera.</p>
+<h3>4. Seguridad de la cuenta</h3><p>El usuario es responsable de guardar en secreto su contraseña, su PIN y su dispositivo. Toda operación confirmada con su PIN o su huella se entiende hecha por él. Si sospecha un uso indebido, debe escribir de inmediato al canal de atención para bloquear la billetera.</p>
 <h3>5. Operaciones y comisiones</h3><ul>
 <li>Recargas: por los medios habilitados en la app (Bold con tarjeta, PSE o Nequi, u otros que se anuncien).</li>
 <li>Envíos a otra billetera SGUSD: comisión del 0,5 % del valor enviado.</li>
@@ -567,11 +567,11 @@ datos:{t:"Política de tratamiento de datos personales",h:`
 <li>Atender sus peticiones, quejas y reclamos.</li>
 <li>Cumplir obligaciones legales y requerimientos de autoridades.</li></ul>
 <p>No vendemos sus datos ni los usamos para publicidad de terceros.</p>
-<h3>4. Con quién se comparten</h3><p>Solo con proveedores que hacen posible el servicio (alojamiento en la nube, base de datos, pasarela de pagos Bold) y bajo deber de confidencialidad, y con autoridades cuando la ley lo exija. Algunos de estos proveedores guardan la información en servidores fuera de Colombia, con medidas de seguridad adecuadas; al aceptar esta política usted autoriza esa transferencia.</p>
+<h3>4. Sus datos no se comparten</h3><p>La Empresa no comparte, vende ni cede sus datos a nadie. La información se guarda cifrada en servidores en la nube contratados por la Empresa, algunos ubicados fuera de Colombia; al aceptar esta política usted autoriza ese almacenamiento. Los pagos con tarjeta, PSE o Nequi los procesa directamente la pasarela de pagos: la Empresa no ve ni guarda los datos de su tarjeta. Solo se entregará información a una autoridad cuando la ley lo ordene.</p>
 <h3>5. Sus derechos</h3><p>Usted puede conocer, actualizar y rectificar sus datos; pedir prueba de su autorización; saber cómo se han usado; revocar la autorización o pedir que se borren cuando no exista un deber legal de conservarlos; y presentar quejas ante la Superintendencia de Industria y Comercio.</p>
 <h3>6. Cómo ejercerlos</h3><p>Escriba a <a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a> desde el correo registrado. Las consultas se responden en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles, prorrogables en los casos que permite la ley.</p>
 <h3>7. Conservación</h3><p>Los datos se guardan mientras la billetera esté activa y luego durante el tiempo que exijan las normas contables, tributarias y de prevención de lavado de activos.</p>
-<h3>8. Seguridad</h3><p>Conexión cifrada, contraseñas y PIN cifrados, bitácora sellada, y acceso restringido al personal autorizado.</p>
+<h3>8. Seguridad</h3><p>Conexión cifrada, contraseñas y PIN cifrados, y bitácora sellada.</p>
 <h3>9. Cambios</h3><p>Los cambios de esta política se publican en la app con su fecha de vigencia.</p>`}
 };
 function legal(tipo){const x=LEGAL[tipo];if(!x)return;const d=document.createElement("div");d.className="velo";

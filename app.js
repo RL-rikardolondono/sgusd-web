@@ -349,9 +349,9 @@ function retirar(){ver(barra("Retirar a su banco","inicio")+`<div class="cont">
  const calc=()=>{const m=Number($("#rm").value)||0,pp=$("#rb").value==="PayPal";$("#rc").textContent=f2(m*COM_RETIRO)+" SGUSD";$("#rr").textContent=pp?f2(m*(1-COM_RETIRO))+" USD":cop(m*(1-COM_RETIRO)*TASA)};calc();$("#rm").oninput=calc;
  $("#rb").onchange=()=>{const pp=$("#rb").value==="PayPal";$("#rctaL").textContent=pp?"Correo de su cuenta PayPal":"Número de cuenta o celular";$("#rcta").inputMode=pp?"email":"numeric";calc()};
  $("#bRet").onclick=()=>{const m=Math.round(Number($("#rm").value)*100)/100,bn=$("#rb").value,cta=$("#rcta").value.trim();
-  if(!(m>=5))return aviso("El retiro mínimo es 5 SGUSD");if(m>Number(S.u.saldo)+1e-9)return aviso("Saldo insuficiente");if(cta.length<4)return aviso("Escriba el número de cuenta o celular");
+  if(!(m>=5))return aviso("El retiro mínimo es 5 SGUSD");if(m>Number(S.u.saldo)+1e-9)return aviso("Saldo insuficiente");if(cta.length<4)return aviso("Escriba el número de cuenta o celular");if(bn==="PayPal"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cta))return aviso("Escriba el correo de su cuenta PayPal");
   pedirFactor(`Retirar ${f2(m)} SGUSD`,async f=>{const r=await api("/api/retiros",{monto:m.toFixed(2),destino:bn+" · "+cta,...f});await refrescar();
-   exito("Retiro solicitado",cop(m*(1-COM_RETIRO)*TASA),[["Destino",bn+" · "+cta],["SGUSD retenidos",f2(m)],["Comisión",f2(m*COM_RETIRO)+" SGUSD"],["Solicitud",r.codigo],["Estado","En revisión de tesorería"]])})};
+   exito("Retiro solicitado",bn==="PayPal"?f2(m*(1-COM_RETIRO))+" USD":cop(m*(1-COM_RETIRO)*TASA),[["Destino",bn+" · "+cta],["SGUSD retenidos",f2(m)],["Comisión",f2(m*COM_RETIRO)+" SGUSD"],["Solicitud",r.codigo],["Estado","En revisión de tesorería"]])})};
 }
 
 /* ---------- Comprobante ---------- */

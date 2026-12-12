@@ -559,7 +559,7 @@ terminos:{t:"Términos y condiciones",h:`
 datos:{t:"Política de tratamiento de datos personales",h:`
 <p class="ts peq">Ley 1581 de 2012 y Decreto 1377 de 2013 · Vigente desde el ${LEGAL_FECHA}.</p>
 <h3>1. Responsable</h3><p>SKYNETGENESIS S.A.S., NIT 902115017-1. Canal para ejercer sus derechos: <a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a>.</p>
-<h3>2. Datos que recogemos</h3><p>Nombre, correo, celular, país, documentos de identidad cuando se pidan para verificarla, historial de operaciones, y datos técnicos del dispositivo (dirección IP, fecha y hora de ingreso, registro de huella o rostro guardado como llave del dispositivo). La contraseña y el PIN se guardan cifrados y nadie de la Empresa puede leerlos.</p>
+<h3>2. Datos que recogemos</h3><p>Los datos que usted nos entrega al crear y usar su billetera, como su nombre y sus datos de contacto, y el registro de sus operaciones. Su contraseña y su PIN se guardan cifrados.</p>
 <h3>3. Para qué los usamos</h3><ul>
 <li>Crear y administrar su billetera y procesar sus operaciones.</li>
 <li>Verificar su identidad, prevenir fraude y cumplir normas contra el lavado de activos.</li>

@@ -11,6 +11,9 @@ const urlVerif=()=>VERIF&&VERIF.enlace?VERIF.enlace:"";
 const urlMoneda=()=>RED.contrato?RED.base+"/token/"+RED.contrato:RED.base;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let VERCOD=false;
+function codTarjeta(){const c=String((S.u&&S.u.codigo)||"").replace(/^SG-?/i,"");return esc(VERCOD?"SG "+c.replace(/(.{4})(?=.)/g,"$1 "):"SG •••• •••• •••• "+c.slice(-4))}
+document.addEventListener("click",ev=>{const o=ev.target.closest&&ev.target.closest("[data-ojo]");if(!o)return;ev.preventDefault();ev.stopPropagation();VERCOD=!VERCOD;document.querySelectorAll("[data-ojo]").forEach(e=>e.innerHTML=codTarjeta()+' <span class="ojo">'+(VERCOD?"◉":"◎")+"</span>")},true);
 const f2=n=>Number(n).toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2});
 const cop=n=>"$"+Math.round(n).toLocaleString("es-CO");
 const fecha=s=>{const d=new Date(s);if(isNaN(d))return "";return d.toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"})};
@@ -106,7 +109,7 @@ function tarjetaHTML(nombre,saldo,ojo){
  <div class="lbl">Saldo disponible</div>
  <div class="cifra num" style="${s.length>14?"font-size:clamp(20px,6.4vw,28px)":""}">${s}<small>SGUSD</small></div>
  <div class="loc num">${oculto?"≈ ••••":"≈ "+enLocal(saldo)}</div>
- <div class="cod">${esc(String((S.u&&S.u.codigo)||"").replace(/^SG-?/i,"").replace(/(.{4})(?=.)/g,"$1 ").replace(/^/,"SG "))}</div>
+ <div class="cod" data-ojo="1" title="Mostrar u ocultar">${codTarjeta()} <span class="ojo" aria-label="Mostrar u ocultar">${VERCOD?"◉":"◎"}</span></div>
  <div class="inf"><span class="tit">${esc(String(nombre||"").toUpperCase())}</span><span class="des">MIEMBRO DESDE<b>${esc(String((S.u&&S.u.desde)||new Date().getFullYear()))}</b></span></div></div>`;
 }
 

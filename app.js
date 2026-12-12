@@ -179,7 +179,7 @@ function bienvenida(){ver(`
 
  <footer class="bpie"><div class="envol bpg">
   <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
-  <div><b>Contacto</b><p><a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a></p><p class="peq"><a href="#" id="bSocios">Acceso socios</a></p></div>
+  <div><b>Contacto</b><p><a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a></p><p class="peq"><a href="#" data-legal="terminos">Términos y condiciones</a><br><a href="#" data-legal="datos">Política de datos</a><br><a href="#" id="bSocios">Acceso socios</a></p></div>
   <div><b>Billetera</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Crear billetera</a><br>${urlVerif()?`<a href="${esc(urlVerif())}" target="_blank" rel="noopener">Verificar en Polygon</a>`:""}</p></div>
  </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>
 </div>`);
@@ -337,8 +337,10 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   ${admin()?`<button class="opc" data-ir="superadmin"><span class="burbuja b-az">${ic("chart")}</span><span class="q"><b>Panel de control</b><br><small class="ts">Tesorería y seguridad</small></span>${ic("chev")}</button>`:""}
   <a class="opc" style="text-decoration:none;color:inherit" href="mailto:soporte.sgusd@skynetgenesis.com"><span class="burbuja b-az">${ic("help")}</span><span class="q"><b>Ayuda y soporte</b><br><small class="ts">soporte.sgusd@skynetgenesis.com · WhatsApp 304 437 5758</small></span>${ic("chev")}</a>
   ${urlVerif()?`<a class="opc" style="text-decoration:none;color:inherit" href="${esc(urlVerif())}" target="_blank" rel="noopener"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>Verificar en Polygon</b><br><small class="ts">Último sello público de la bitácora</small></span>${ic("chev")}</a>`:""}
+  <button class="opc" data-legal="terminos"><span class="burbuja b-az">${ic("doc")}</span><span class="q"><b>Términos y condiciones</b></span>${ic("chev")}</button>
+  <button class="opc" data-legal="datos"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>Política de datos</b></span>${ic("chev")}</button>
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
- </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v1.9</p></div>`,"perfil");
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v2.0</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
  $("#bPin").onclick=cambiarPin;
  if($("#selMon"))$("#selMon").onchange=e=>{MON=e.target.value;try{localStorage.setItem("sgusd-moneda",MON)}catch(x){}aviso("Moneda: "+NOMBRES_MON[MON])};
@@ -367,7 +369,7 @@ function registro(){ver(barra("Crear billetera","bienvenida")+`<div class="cont"
  <label for="rp">País</label><select id="rp">${["Colombia","México","Panamá","Perú","Ecuador","España","Estados Unidos","Otro"].map(p=>`<option>${p}</option>`).join("")}</select>
  <label for="rk">Contraseña (mínimo 10 caracteres)</label><input id="rk" type="password" autocomplete="new-password">
  <label for="rq">PIN de 6 números para confirmar operaciones</label><input id="rq" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
- <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--tx)"><input id="rac" type="checkbox" style="width:auto;min-height:0;margin-top:4px">Acepto los términos y el tratamiento de mis datos (Ley 1581 de 2012).</label>
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--tx)"><input id="rac" type="checkbox" style="width:auto;min-height:0;margin-top:4px"><span>Acepto los <a href="#" data-legal="terminos">términos y condiciones</a> y la <a href="#" data-legal="datos">política de tratamiento de datos</a> (Ley 1581 de 2012).</span></label>
  </div><button class="btn" id="bSig">Crear billetera</button></div>`);
  $("#bSig").onclick=()=>ocupado($("#bSig"),async()=>{const email=$("#rc").value.trim().toLowerCase(),clave=$("#rk").value;
   const cel=$("#rt").value.replace(/[\s-]/g,"");
@@ -532,3 +534,48 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  bienvenida();
 })();
 }
+
+/* ---------- Términos y condiciones · Política de datos (sin cifras financieras ni direcciones físicas) ---------- */
+const LEGAL_FECHA="11 de diciembre de 2026";
+const LEGAL={
+terminos:{t:"Términos y condiciones",h:`
+<p class="ts peq">Vigentes desde el ${LEGAL_FECHA}.</p>
+<h3>1. Quién presta el servicio</h3><p>La billetera Dólar SkyNet Genesis (SGUSD) es un servicio de SKYNETGENESIS S.A.S., sociedad colombiana identificada con NIT 902115017-1 («la Empresa»). Canal de atención: <a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a>.</p>
+<h3>2. Qué es SGUSD</h3><p>SGUSD es un dólar digital: cada unidad equivale a un dólar de los Estados Unidos y está respaldada 1 a 1 por una reserva que la Empresa mantiene en dinero o en activos de valor estable. La Empresa guarda los saldos por cuenta de los usuarios (billetera custodiada) y registra el total en la red pública Polygon.</p>
+<p>La Empresa no es un banco ni una entidad vigilada por la Superintendencia Financiera de Colombia. SGUSD no es una cuenta de ahorros ni un depósito bancario.</p>
+<h3>3. Quién puede usarla</h3><p>Personas mayores de edad con capacidad legal, y empresas por medio de su representante. Cada usuario debe dar datos verdaderos y mantenerlos al día. La Empresa puede pedir documentos para verificar la identidad y el origen de los fondos, y negar o limitar el servicio cuando no se entreguen.</p>
+<h3>4. Seguridad de la cuenta</h3><p>El usuario es responsable de guardar en secreto su contraseña, su PIN de 6 números y su dispositivo. Toda operación confirmada con su PIN o su huella se entiende hecha por él. Si sospecha un uso indebido, debe escribir de inmediato al canal de atención para bloquear la billetera.</p>
+<h3>5. Operaciones y comisiones</h3><ul>
+<li>Recargas: por los medios habilitados en la app (Bold con tarjeta, PSE o Nequi, u otros que se anuncien).</li>
+<li>Envíos a otra billetera SGUSD: comisión del 0,5 % del valor enviado.</li>
+<li>Retiros a cuenta bancaria u otro medio: comisión del 1 % del valor retirado.</li>
+<li>Los valores en pesos u otras monedas son de referencia, a la tasa del día, y pueden variar.</li></ul>
+<p>Las operaciones confirmadas no se pueden reversar por el usuario. La Empresa solo corrige errores comprobados, dejando constancia en la bitácora.</p>
+<h3>6. Bitácora y registro en Polygon</h3><p>Cada movimiento queda en una bitácora sellada que no se puede borrar ni modificar. Un resumen cifrado (sello) se publica en la red Polygon para que cualquiera pueda comprobar que la bitácora no fue alterada. En Polygon no se publican nombres, correos ni saldos de los usuarios.</p>
+<h3>7. Bloqueo y suspensión</h3><p>La Empresa puede congelar una billetera o pausar el servicio cuando haya riesgo de fraude, orden de autoridad competente, incumplimiento de estos términos o fallas técnicas que pongan en riesgo los fondos. El saldo se conserva y se informa al usuario por el canal de atención.</p>
+<h3>8. Usos prohibidos</h3><p>Está prohibido usar la billetera para actividades ilícitas, lavado de activos, financiación del terrorismo, fraude o suplantación. La Empresa reportará a las autoridades lo que la ley le exija.</p>
+<h3>9. Responsabilidad</h3><p>La Empresa responde por la custodia de los saldos según estos términos. No responde por pérdidas causadas por el descuido del usuario con sus claves, por fallas de terceros ajenos a su control (redes, bancos, pasarelas de pago) ni por fuerza mayor.</p>
+<h3>10. Cambios</h3><p>La Empresa puede actualizar estos términos. Los cambios se publican en la app con su fecha. Si el usuario sigue usando la billetera, los acepta; si no está de acuerdo, puede retirar su saldo y cerrar la billetera.</p>
+<h3>11. Ley aplicable y quejas</h3><p>Estos términos se rigen por las leyes de la República de Colombia. Las peticiones, quejas y reclamos se reciben en <a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a>.</p>`},
+datos:{t:"Política de tratamiento de datos personales",h:`
+<p class="ts peq">Ley 1581 de 2012 y Decreto 1377 de 2013 · Vigente desde el ${LEGAL_FECHA}.</p>
+<h3>1. Responsable</h3><p>SKYNETGENESIS S.A.S., NIT 902115017-1. Canal para ejercer sus derechos: <a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a>.</p>
+<h3>2. Datos que recogemos</h3><p>Nombre, correo, celular, país, documentos de identidad cuando se pidan para verificarla, historial de operaciones, y datos técnicos del dispositivo (dirección IP, fecha y hora de ingreso, registro de huella o rostro guardado como llave del dispositivo). La contraseña y el PIN se guardan cifrados y nadie de la Empresa puede leerlos.</p>
+<h3>3. Para qué los usamos</h3><ul>
+<li>Crear y administrar su billetera y procesar sus operaciones.</li>
+<li>Verificar su identidad, prevenir fraude y cumplir normas contra el lavado de activos.</li>
+<li>Avisarle de movimientos, seguridad y cambios del servicio.</li>
+<li>Atender sus peticiones, quejas y reclamos.</li>
+<li>Cumplir obligaciones legales y requerimientos de autoridades.</li></ul>
+<p>No vendemos sus datos ni los usamos para publicidad de terceros.</p>
+<h3>4. Con quién se comparten</h3><p>Solo con proveedores que hacen posible el servicio (alojamiento en la nube, base de datos, pasarela de pagos Bold) y bajo deber de confidencialidad, y con autoridades cuando la ley lo exija. Algunos de estos proveedores guardan la información en servidores fuera de Colombia, con medidas de seguridad adecuadas; al aceptar esta política usted autoriza esa transferencia.</p>
+<h3>5. Sus derechos</h3><p>Usted puede conocer, actualizar y rectificar sus datos; pedir prueba de su autorización; saber cómo se han usado; revocar la autorización o pedir que se borren cuando no exista un deber legal de conservarlos; y presentar quejas ante la Superintendencia de Industria y Comercio.</p>
+<h3>6. Cómo ejercerlos</h3><p>Escriba a <a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a> desde el correo registrado. Las consultas se responden en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles, prorrogables en los casos que permite la ley.</p>
+<h3>7. Conservación</h3><p>Los datos se guardan mientras la billetera esté activa y luego durante el tiempo que exijan las normas contables, tributarias y de prevención de lavado de activos.</p>
+<h3>8. Seguridad</h3><p>Conexión cifrada, contraseñas y PIN cifrados, bitácora sellada, y acceso restringido al personal autorizado.</p>
+<h3>9. Cambios</h3><p>Los cambios de esta política se publican en la app con su fecha de vigencia.</p>`}
+};
+function legal(tipo){const x=LEGAL[tipo];if(!x)return;const d=document.createElement("div");d.className="velo";
+ d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(x.t)}" style="max-height:86vh;overflow:auto;text-align:left"><h2>${esc(x.t)}</h2><div class="legal">${x.h}</div><p class="ts peq" style="margin-top:14px">SKYNETGENESIS S.A.S. · NIT 902115017-1</p><button class="btn" style="margin-top:12px" data-x="1">Cerrar</button></div>`;
+ document.body.appendChild(d);d.querySelector("[data-x]").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-legal]");if(a){e.preventDefault();legal(a.dataset.legal)}});

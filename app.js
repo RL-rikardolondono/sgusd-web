@@ -19,7 +19,7 @@ const COLS=["#1866B0","#0B508B","#2E86C1","#3D5AFE","#00838F","#5B6FD6"];
 const color=s=>COLS[[...String(s||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
 const P={home:"M3 11l9-8 9 8M5 10v10h14V10",send:"M4 12h14M13 6l6 6-6 6",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6",plus:"M12 5v14M5 12h14",bank:"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18",bell:"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",eyeoff:"M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",lock:"M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",back:"M15 5l-7 7 7 7",check:"M5 12l5 5 9-10",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",down:"M17 7L7 17M7 9v8h8",up:"M7 17L17 7M9 7h8v8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",copy:"M9 9h11v11H9zM5 15H4V4h11v1",finger:"M12 11v4M8.5 7.5A5 5 0 0 1 17 11v2M7 11a5 5 0 0 0 0 0v3a7 7 0 0 0 1 3.5M12 3a8 8 0 0 1 8 8v1M4 13v-2a8 8 0 0 1 2-5.3M15 14v1a8 8 0 0 1-1.2 4.2",chev:"M9 6l6 6-6 6",doc:"M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",dl:"M12 4v11M7 10l5 5 5-5M5 20h14"};
 const ic=(n,s="")=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${s}><path d="${P[n]}"/></svg>`;
-const LOGO=`<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9CCBF5"/><stop offset="1" stop-color="#4A9BE8"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lg)"/><path d="M26 14.5c-1-1.6-3-2.5-5.6-2.5-3.4 0-5.6 1.7-5.6 4.1 0 5.4 11.6 3 11.6 8.3 0 2.5-2.4 4.1-6 4.1-2.7 0-4.9-1-6-2.8M20 9v3M20 28.5v2.5" fill="none" stroke="#07335C" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const LOGO=`<svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><polygon points="0,0 68,0 68,30 30,30 30,68 0,68" fill="#FFFFFF"/><polygon points="100,100 32,100 32,70 70,70 70,32 100,32" fill="#FFFFFF"/><rect x="35" y="35" width="30" height="30" fill="#B8912A"/></svg>`;
 document.documentElement.dataset.tema="oscuro";
 
 /* ---------- Conexión con el servidor ---------- */
@@ -105,7 +105,7 @@ function bienvenida(){ver(`
 <div class="banco">
  <div class="aviso-top"><div class="envol">${ic("shield")} SKYNETGENESIS S.A.S. · NIT 902115017-1 · Colombia</div></div>
  <header class="bcab"><div class="envol">
-  <div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div>
+  <div class="logo">${LOGO}<span class="mlogo">SGUSD<small>Dólar SkyNet Genesis</small></span></div>
   <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a></nav>
   <div class="bacc"><button id="bInst" class="bl" style="display:none">${ic("dl")} Instalar</button><button class="bp" data-ir="registro">Crear billetera</button></div>
  </div></header>
@@ -178,7 +178,7 @@ function bienvenida(){ver(`
  </div></section>
 
  <footer class="bpie"><div class="envol bpg">
-  <div><div class="logo">${LOGO}<span>SkyNet Genesis<small>Dólar digital SGUSD</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
+  <div><div class="logo">${LOGO}<span class="mlogo">SGUSD<small>Dólar SkyNet Genesis</small></span></div><p>SKYNETGENESIS S.A.S.<br>NIT 902115017-1</p></div>
   <div><b>Contacto</b><p><a href="mailto:soporte.sgusd@skynetgenesis.com">soporte.sgusd@skynetgenesis.com</a></p><p class="peq"><a href="#" data-legal="terminos">Términos y condiciones</a><br><a href="#" data-legal="datos">Política de datos</a><br><a href="#" id="bSocios">Acceso socios</a></p></div>
   <div><b>Billetera</b><p><a href="#zonaIngreso">Ingresar</a><br><a href="#" data-ir="registro">Crear billetera</a><br>${urlVerif()?`<a href="${esc(urlVerif())}" target="_blank" rel="noopener">Verificar en Polygon</a>`:""}</p></div>
  </div><div class="envol bcopy">© 2026 SKYNETGENESIS S.A.S. · Todos los derechos reservados</div></footer>

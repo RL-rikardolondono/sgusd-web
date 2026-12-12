@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <meta name="theme-color" content="#040D1A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=EB+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: banco digital serio y cálido. IDEA: la tarjeta azul es la marca. PICTURE: tarjeta virtual con brillo.
    COLOUR: azul SkyNet #1866B0/#0B508B/#4A9BE8; fondo #F4F8FB; oscuro #0B1724. TYPE: Plus Jakarta Sans, cifras tabulares. LAYOUT: app móvil con barra inferior. */
@@ -355,14 +355,16 @@ body.ancho .app{max-width:none;padding-bottom:0}
 }
 @media (max-width:560px){.bg4{grid-template-columns:1fr}.banco .envol{padding:0 18px}.banco .envol.bgrid{padding-top:30px}.bacceso{padding:22px}.bcab .envol{gap:10px}.banco .logo small{display:none}.bf4 b{font-size:14px}.bf4>div{padding:16px 12px}.bbtns .btn{flex:1}}
 .legal h3{font-size:15px;margin:16px 0 4px}.legal p,.legal li{font-size:14px;line-height:1.55;color:var(--tx)}.legal ul{padding-left:20px;margin:6px 0}.legal a{color:var(--az)}
+.mlogo{font-family:"EB Garamond",Georgia,serif!important;font-weight:600!important;font-size:24px!important;letter-spacing:.06em!important;line-height:1}
+.mlogo small{font-family:"EB Garamond",Georgia,serif!important;font-variant:small-caps;text-transform:none!important;font-weight:500!important;font-size:14px!important;letter-spacing:.08em!important;margin-top:3px}
 </style>
 </head>
 <body>
-<div id="espera" role="status"><svg width="64" height="64" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9CCBF5"/><stop offset="1" stop-color="#4A9BE8"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lge)"/><path d="M26 14.5c-1-1.6-3-2.5-5.6-2.5-3.4 0-5.6 1.7-5.6 4.1 0 5.4 11.6 3 11.6 8.3 0 2.5-2.4 4.1-6 4.1-2.7 0-4.9-1-6-2.8M20 9v3M20 28.5v2.5" fill="none" stroke="#07335C" stroke-width="2.6" stroke-linecap="round"/></svg>
+<div id="espera" role="status"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><polygon points="0,0 68,0 68,30 30,30 30,68 0,68" fill="#FFFFFF"/><polygon points="100,100 32,100 32,70 70,70 70,32 100,32" fill="#FFFFFF"/><rect x="35" y="35" width="30" height="30" fill="#B8912A"/></svg>
 <h2>La tecnología del futuro <b>es ahora</b></h2><div class="giro"></div><p style="color:#A9BACB;max-width:320px">Estamos preparando su billetera segura. Tomará solo unos segundos.</p></div>
 <div class="app" id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="webauthn.min.js"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

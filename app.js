@@ -223,14 +223,16 @@ async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.s
 async function refrescar(){try{await cargar()}catch(e){aviso(e.message)}}
 
 /* ---------- Enviar ---------- */
-function enviar(){ver(barra("Enviar SGUSD","inicio")+`<div class="cont">
- <label for="eb">Correo, celular o código SG- de quien recibe</label><input id="eb" placeholder="ej. persona@correo.com" autocomplete="off">
- <div class="monto"><label for="em" style="margin:0">¿Cuánto quiere enviar?</label><input id="em" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" value="10"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
+function enviar(pre){pre=pre&&typeof pre==="object"?pre:{};ver(barra(pre.para?"Pagar con QR":"Enviar SGUSD","inicio")+`<div class="cont">
+ <button class="btn sec" id="bEsc" style="margin-bottom:12px">${ic("qr")} Pagar con QR (escanear)</button>
+ <label for="eb">Correo, celular o código SG- de quien recibe</label><input id="eb" placeholder="ej. persona@correo.com" autocomplete="off" value="${esc(pre.para||"")}">
+ <div class="monto"><label for="em" style="margin:0">¿Cuánto quiere enviar?</label><input id="em" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" value="${pre.monto?esc(pre.monto):10}"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
  <div class="rapidos">${[10,50,100,500].map(n=>`<button data-r="${n}">${n}</button>`).join("")}</div>
- <label for="en">Mensaje (opcional)</label><input id="en" maxlength="60" placeholder="Ej. Pago del almuerzo">
+ <label for="en">Mensaje (opcional)</label><input id="en" maxlength="60" placeholder="Ej. Pago del almuerzo" value="${esc(pre.nota||"")}">
  <div class="card" style="margin-top:14px"><div class="det"><span>Comisión (0,5 %)</span><b class="num" id="ec"></b></div><div class="det"><span>Llega en</span><b>Segundos</b></div><div class="det"><span>Total a descontar</span><b class="num" id="et"></b></div></div>
  <button class="btn" id="bSig">Continuar</button></div>`,"enviar");
  const calc=()=>{const m=Number($("#em").value)||0;$("#ec").textContent=f2(m*COM_ENVIO)+" SGUSD";$("#et").textContent=f2(m*(1+COM_ENVIO))+" SGUSD"};calc();
+ $("#bEsc").onclick=escanearQR;
  $("#em").oninput=calc;$$("[data-r]").forEach(b=>b.onclick=()=>{$("#em").value=b.dataset.r;calc()});
  $("#bSig").onclick=()=>{const para=$("#eb").value.trim(),m=Math.round(Number($("#em").value)*100)/100,nota=$("#en").value.trim();
   if(para.length<5)return aviso("Escriba el correo, celular o código de quien recibe");if(!(m>0))return aviso("Escriba una cantidad válida");
@@ -250,10 +252,44 @@ function recibir(){const u=S.u;ver(barra("Recibir SGUSD","inicio")+`<div class="
  <p class="ts">Muestre este código o compártalo. También pueden enviarle con su correo.</p>
  <div id="qr" style="display:inline-block;padding:14px;background:#fff;border-radius:18px;border:1px solid var(--bd)"></div>
  <p style="font-size:22px;font-weight:800;letter-spacing:1px;margin:14px 0 4px;word-break:break-all">${esc(u.codigo)}</p><p class="ts peq">${esc(u.nombre)}</p>
- <div class="fila"><button class="btn sec" id="bCop">${ic("copy")} Copiar</button><button class="btn" id="bCom">${ic("send")} Compartir</button></div></div></div>`,"recibir");
+ <div class="fila"><button class="btn sec" id="bCop">${ic("copy")} Copiar</button><button class="btn" id="bCom">${ic("send")} Compartir</button></div></div>
+ <div class="card"><h3>Cobrar con QR</h3><p class="ts peq">Para su negocio: escriba el valor y muéstrele el código al cliente. Él lo escanea con su app y paga al instante.</p>
+ <label for="cqm">Valor a cobrar (SGUSD)</label><input id="cqm" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0,00">
+ <label for="cqn">Concepto (opcional)</label><input id="cqn" maxlength="40" placeholder="Ej. Almuerzo">
+ <button class="btn" id="bCobrar" style="margin-top:10px">${ic("qr")} Generar código de cobro</button></div></div>`,"recibir");
  try{new QRCode($("#qr"),{text:"sgusd:"+u.codigo,width:190,height:190,colorDark:"#0B508B"})}catch(e){$("#qr").textContent="Código QR no disponible"}
  $("#bCop").onclick=async()=>{try{await navigator.clipboard.writeText(u.codigo);aviso("Código copiado")}catch(e){aviso("Copie el código: "+u.codigo)}};
+ $("#bCobrar").onclick=()=>{const m=Math.round(Number($("#cqm").value)*100)/100;if(!(m>0))return aviso("Escriba el valor a cobrar");cobrarQR(m,$("#cqn").value.trim())};
  $("#bCom").onclick=async()=>{try{await navigator.share({title:"Mi código SGUSD",text:"Envíeme SGUSD a mi código "+u.codigo})}catch(e){aviso("Comparta su código: "+u.codigo)}};
+}
+
+/* ---------- Pagos con QR (cobrar y pagar) ---------- */
+const textoCobro=(cod,m,n)=>"sgusd:"+cod+"?m="+m.toFixed(2)+(n?"&n="+encodeURIComponent(n):"");
+function leerCobro(t){const x=String(t||"").trim().match(/^sgusd:(SG-[A-Za-z0-9-]+)(?:\?(.*))?$/i);if(!x)return null;const q=new URLSearchParams(x[2]||"");const m=Number(q.get("m"));return{para:x[1],monto:m>0?m.toFixed(2):"",nota:(q.get("n")||"").slice(0,60)}}
+function cobrarQR(m,n){const u=S.u,desde=Date.now()-5000;ver(barra("Cobrar con QR","recibir")+`<div class="cont"><div class="card" style="text-align:center">
+ <p class="ts">Muéstrele este código al cliente</p><p style="font-size:34px;font-weight:800;margin:6px 0" class="num">${f2(m)} <small style="font-size:16px">SGUSD</small></p>${n?`<p class="ts">${esc(n)}</p>`:""}
+ <div id="qrc" style="display:inline-block;padding:14px;background:#fff;border-radius:18px;border:1px solid var(--bd)"></div>
+ <p class="ts peq" id="cqEst" style="margin-top:12px">Esperando el pago…</p></div></div>`,"recibir");
+ try{new QRCode($("#qrc"),{text:textoCobro(u.codigo,m,n),width:220,height:220,colorDark:"#0B508B"})}catch(e){$("#qrc").textContent="Código QR no disponible"}
+ const mirar=async()=>{if(!$("#cqEst"))return;try{const r=await api("/api/movimientos");const p=(r.movimientos||[]).find(x=>x.entrada&&x.tipo!=="recarga"&&Math.abs(Number(x.monto)-m)<0.005&&new Date(x.fecha).getTime()>=desde);
+  if(p){await refrescar();exito("¡Pago recibido!",`${f2(m)} SGUSD`,[["De",p.de||"—"],["Concepto",p.nota||n||"—"],["Nº de operación",p.codigo]],"inicio");return}}catch(e){}
+  setTimeout(mirar,4000)};setTimeout(mirar,4000);
+}
+async function escanearQR(){
+ const d=document.createElement("div");d.className="velo";
+ d.innerHTML=`<div class="hoja" role="dialog" aria-label="Escanear código"><h2>Escanee el código de cobro</h2><video id="qv" playsinline muted style="width:100%;border-radius:14px;background:#000;max-height:50vh"></video><p class="ts peq" style="margin-top:8px">Apunte la cámara al código QR del comercio.</p><button class="btn sec" style="margin-top:10px" data-x="1">Cancelar</button></div>`;
+ document.body.appendChild(d);let flujo=null,vivo=true;
+ const cerrar=()=>{vivo=false;try{flujo&&flujo.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()};d.querySelector("[data-x]").onclick=cerrar;
+ try{flujo=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){cerrar();return aviso("No se pudo abrir la cámara. Revise el permiso de cámara del navegador.")}
+ const v=d.querySelector("#qv");v.srcObject=flujo;await v.play().catch(()=>{});
+ let leer;
+ if("BarcodeDetector" in window){const bd=new BarcodeDetector({formats:["qr_code"]});leer=async()=>{const r=await bd.detect(v);return r[0]&&r[0].rawValue}}
+ else{if(!window.jsQR)await new Promise((ok,mal)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc.onload=ok;sc.onerror=mal;document.head.appendChild(sc)}).catch(()=>{});
+  const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+  leer=async()=>{if(!window.jsQR||!v.videoWidth)return null;cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);const im=cx.getImageData(0,0,cv.width,cv.height);const r=jsQR(im.data,im.width,im.height);return r&&r.data}}
+ const vuelta=async()=>{if(!vivo)return;let t=null;try{t=await leer()}catch(e){}
+  if(t){const c=leerCobro(t);if(c){cerrar();if(S.u&&c.para.toLowerCase()===String(S.u.codigo).toLowerCase())return aviso("Ese es su propio código");return enviar(c)}aviso("Ese código no es de SGUSD")}
+  setTimeout(vuelta,300)};vuelta();
 }
 
 /* ---------- Recargar ---------- */
@@ -340,7 +376,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
   <button class="opc" data-legal="terminos"><span class="burbuja b-az">${ic("doc")}</span><span class="q"><b>Términos y condiciones</b></span>${ic("chev")}</button>
   <button class="opc" data-legal="datos"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>Política de datos</b></span>${ic("chev")}</button>
   <button class="opc" id="bSalir" style="color:var(--mal)"><span class="burbuja b-menos">${ic("out")}</span><span class="q"><b>Cerrar sesión</b></span></button>
- </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v2.0</p></div>`,"perfil");
+ </div><p class="ts peq" style="text-align:center">Dólar SkyNet Genesis · v2.1</p></div>`,"perfil");
  $("#bSalir").onclick=salir;
  $("#bPin").onclick=cambiarPin;
  if($("#selMon"))$("#selMon").onchange=e=>{MON=e.target.value;try{localStorage.setItem("sgusd-moneda",MON)}catch(x){}aviso("Moneda: "+NOMBRES_MON[MON])};

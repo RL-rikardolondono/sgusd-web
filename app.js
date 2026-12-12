@@ -353,10 +353,10 @@ function cambiarPin(){ver(barra("Cambiar PIN","perfil")+`<div class="cont"><div 
  <p class="ts">Por seguridad le pedimos su contraseña y su PIN actual.</p>
  <label for="cpk">Contraseña</label><input id="cpk" type="password" autocomplete="current-password">
  <label for="cpa">PIN actual</label><input id="cpa" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
- <label for="cpn">PIN nuevo (6 números)</label><input id="cpn" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+ <label for="cpn">PIN nuevo</label><input id="cpn" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
  <label for="cpr">Repita el PIN nuevo</label><input id="cpr" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
  </div><button class="btn" id="bCp">Cambiar PIN</button></div>`);
- $("#bCp").onclick=()=>ocupado($("#bCp"),async()=>{const n=$("#cpn").value;if(!/^\d{6}$/.test(n))throw new Error("El PIN nuevo debe tener 6 números");if(n!==$("#cpr").value)throw new Error("Los PIN nuevos no coinciden");
+ $("#bCp").onclick=()=>ocupado($("#bCp"),async()=>{const n=$("#cpn").value;if(!/^\d{6}$/.test(n))throw new Error("PIN no válido");if(n!==$("#cpr").value)throw new Error("Los PIN nuevos no coinciden");
   await api("/api/pin",{clave:$("#cpk").value,pin:$("#cpa").value,pin_nuevo:n});exito("PIN cambiado","✓",[["Cuenta",S.u.email],["Desde ahora","Use su PIN nuevo en cada operación"]],"perfil")});
 }
 function salir(){ponerToken(null);S={token:null,u:null,mov:[],sol:[]};bienvenida()}
@@ -368,12 +368,12 @@ function registro(){ver(barra("Crear billetera","bienvenida")+`<div class="cont"
  <label for="rt">Celular</label><input id="rt" inputmode="tel" autocomplete="tel" maxlength="16">
  <label for="rp">País</label><select id="rp">${["Colombia","México","Panamá","Perú","Ecuador","España","Estados Unidos","Otro"].map(p=>`<option>${p}</option>`).join("")}</select>
  <label for="rk">Contraseña (mínimo 10 caracteres)</label><input id="rk" type="password" autocomplete="new-password">
- <label for="rq">PIN de 6 números para confirmar operaciones</label><input id="rq" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+ <label for="rq">Cree su PIN para confirmar operaciones</label><input id="rq" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--tx)"><input id="rac" type="checkbox" style="width:auto;min-height:0;margin-top:4px"><span>Acepto los <a href="#" data-legal="terminos">términos y condiciones</a> y la <a href="#" data-legal="datos">política de tratamiento de datos</a> (Ley 1581 de 2012).</span></label>
  </div><button class="btn" id="bSig">Crear billetera</button></div>`);
  $("#bSig").onclick=()=>ocupado($("#bSig"),async()=>{const email=$("#rc").value.trim().toLowerCase(),clave=$("#rk").value;
   const cel=$("#rt").value.replace(/[\s-]/g,"");
-  if(!/^\d{6}$/.test($("#rq").value))throw new Error("El PIN debe tener 6 números");
+  if(!/^\d{6}$/.test($("#rq").value))throw new Error("PIN no válido");
   const r=await api("/api/registro",{nombre:$("#rn").value.trim(),email,celular:cel,pais:$("#rp").value,clave,pin:$("#rq").value,acepta:$("#rac").checked});
   const l=await api("/api/login",{email,clave});ponerToken(l.token);await cargar();
   exito("¡Billetera creada!",r.usuario.codigo,[["Titular",r.usuario.nombre],["Correo",email],["Tipo de usuario",r.usuario.rol==="superadmin"?"Superadministrador":"Usuario"]],r.usuario.rol==="superadmin"?"superadmin":"inicio")});

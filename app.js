@@ -380,6 +380,7 @@ function perfil(){const u=S.u,saldo=Number(u.saldo);ver(`<div class="top"><h1 st
  <div class="card niveles"><h3>Niveles de tarjeta</h3><p class="ts peq">Su tarjeta sube de nivel según el saldo que maneje.</p>${NIVELES.map((x,i)=>`<div class="mov"><span class="mini" style="${fondo(x.n)}"></span><div class="q"><b>${x.n}</b>${x===nivel(saldo)?' <span class="chip ok">Su nivel</span>':""}<br><small>${i<3?"Desde "+f2(x.d)+" hasta "+f2(NIVELES[i+1].d-0.01):"Desde "+f2(x.d)} SGUSD · Límite ${x.lim}</small></div></div>`).join("")}</div>
  <div class="card">
   <label class="opc" style="display:flex;align-items:center;gap:12px;cursor:pointer"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>Moneda de mi país</b><br><small class="ts">Para ver su saldo en su moneda, a la tasa del día</small></span><select id="selMon" style="max-width:150px">${Object.keys(TASAS.monedas).filter(k=>NOMBRES_MON[k]).map(k=>`<option value="${k}" ${k===MON?"selected":""}>${NOMBRES_MON[k]}</option>`).join("")}</select></label><button class="opc" id="bPin"><span class="burbuja b-az">${ic("lock")}</span><span class="q"><b>Cambiar PIN</b><br><small class="ts">Se pide en cada envío y retiro</small></span>${ic("chev")}</button>
+  <button class="opc" data-ir="polygon"><span class="burbuja b-az">${ic("globe")}</span><span class="q"><b>Mis SGUSD en Polygon</b><br><small class="ts">Enviar a MetaMask o recibir de vuelta</small></span>${ic("chev")}</button>
   <button class="opc" id="bHuella"><span class="burbuja b-az">${ic("finger")}</span><span class="q"><b>Huella o rostro</b><br><small class="ts">Registre este dispositivo para confirmar sin PIN</small></span>${ic("chev")}</button>
  </div>
  <div class="card">
@@ -577,7 +578,33 @@ async function reservaPublica(volver,datos){const v=volver||(S.u?(admin()?"super
  <p class="ts peq" style="margin-top:10px">SKYNETGENESIS S.A.S. no es un banco ni una entidad vigilada por la Superintendencia Financiera de Colombia. Consultado: ${esc(fecha(x.actualizado))}</p>`;
 }
 
-Object.assign(PANT,{bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica});
+async function polygon(){ver(barra("Mis SGUSD en Polygon","perfil")+`<div class="cont"><p class="ts peq">Consultando…</p></div>`);
+ let P;try{P=await api("/api/polygon")}catch(e){return aviso(e.message)}
+ if(!P.activa){ver(barra("Mis SGUSD en Polygon","perfil")+`<div class="cont"><div class="card"><p class="ts">Esta función se activa pronto.</p></div></div>`);return}
+ const eth=window.ethereum,cort=d=>d.slice(0,6)+"…"+d.slice(-4);
+ ver(barra("Mis SGUSD en Polygon","perfil")+`<div class="cont">
+ <div class="card"><h3>1. Mi billetera propia</h3><p class="ts peq">Vincule su billetera (MetaMask u otra) para enviar y recibir SGUSD en la red Polygon.</p>
+  ${P.billeteras.length?P.billeteras.map(d=>`<div class="det"><span>Vinculada</span><b class="num">${esc(cort(d))}</b></div>`).join(""):`<p class="ts peq">Aún no tiene billeteras vinculadas.</p>`}
+  ${eth?`<button class="btn sec" id="pgVin">Vincular con MetaMask</button><button class="btn sec" id="pgTok" style="margin-top:8px">Ver SGUSD en MetaMask</button>`:`<p class="ts peq">Para vincular, abra esta página dentro de la app MetaMask:</p><a class="btn sec" href="https://metamask.app.link/dapp/sgusd.skynetgenesis.com" target="_blank" rel="noopener">Abrir en MetaMask</a>`}</div>
+ <div class="card"><h3>2. Enviar a Polygon</h3>
+  <label for="pgDir">Dirección de destino (red Polygon)</label><input id="pgDir" list="pgL" autocomplete="off" placeholder="0x…" value="${esc(P.billeteras[0]||"")}"><datalist id="pgL">${P.billeteras.map(d=>`<option value="${esc(d)}">`).join("")}</datalist>
+  <label for="pgM">Cantidad (SGUSD)</label><input id="pgM" class="num" type="number" inputmode="decimal" min="0.01" step="0.01">
+  <div class="det"><span>Comisión (0,5 %)</span><b class="num" id="pgC">0,00</b></div>
+  <button class="btn" id="pgEnv">Enviar a Polygon</button>
+  <p class="ts peq">Solo red Polygon. Un envío a otra red o a una dirección equivocada no se puede recuperar.</p></div>
+ <div class="card"><h3>3. Recibir desde Polygon</h3><p class="ts peq">Desde su billetera <b>vinculada</b>, envíe SGUSD por la red Polygon a esta dirección de depósito:</p>
+  <p class="num" style="word-break:break-all;font-size:13px">${esc(P.deposito)} <a href="#" id="pgCop">copiar</a></p>
+  <label for="pgTx">Luego pegue aquí el código de la transacción (0x…)</label><input id="pgTx" autocomplete="off" placeholder="0x…">
+  <button class="btn" id="pgRec">Acreditar en mi billetera</button></div></div>`);
+ const calc=()=>{$("#pgC").textContent=f2((Number($("#pgM").value)||0)*0.005)};$("#pgM").oninput=calc;
+ $("#pgCop").onclick=ev=>{ev.preventDefault();navigator.clipboard.writeText(P.deposito).then(()=>aviso("Dirección copiada"))};
+ if($("#pgVin"))$("#pgVin").onclick=async()=>{try{const [cta]=await eth.request({method:"eth_requestAccounts"});const firma=await eth.request({method:"personal_sign",params:[P.mensaje,cta]});await api("/api/polygon/vincular",{direccion:cta,firma});aviso("Billetera vinculada");polygon()}catch(e){aviso(e.message||"No se pudo vincular")}};
+ if($("#pgTok"))$("#pgTok").onclick=async()=>{try{await eth.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]})}catch(e){}try{await eth.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:P.contrato,symbol:"SGUSD",decimals:6}}})}catch(e){aviso(e.message)}};
+ $("#pgEnv").onclick=()=>{const d=$("#pgDir").value.trim(),m=Math.round(Number($("#pgM").value)*100)/100;if(!/^0x[0-9a-fA-F]{40}$/.test(d))return aviso("Escriba una dirección válida (0x…)");if(!(m>0))return aviso("Escriba una cantidad válida");if(!window.confirm("Se enviarán "+f2(m)+" SGUSD a "+cort(d)+" por la red Polygon. ¿Continuar?"))return;
+  pedirFactor("Enviar "+f2(m)+" SGUSD a Polygon",async f=>{const r=await api("/api/polygon/enviar",{direccion:d,monto:m.toFixed(2),...f});aviso("Enviado a Polygon");refrescar();polygon()})};
+ $("#pgRec").onclick=async()=>{const tx=$("#pgTx").value.trim();if(!/^0x[0-9a-fA-F]{64}$/.test(tx))return aviso("Pegue el código completo de la transacción");try{const r=await api("/api/polygon/recibir",{tx});aviso("Acreditados "+f2(r.monto)+" SGUSD");$("#pgTx").value=""}catch(e){aviso(e.message)}};
+}
+Object.assign(PANT,{bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica,polygon});
 
 /* ---------- Instalar en el PC o celular ---------- */
 let evInst=null;

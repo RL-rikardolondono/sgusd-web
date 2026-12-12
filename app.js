@@ -106,7 +106,7 @@ function tarjetaHTML(nombre,saldo,ojo){
  <div class="lbl">Saldo disponible</div>
  <div class="cifra num" style="${s.length>14?"font-size:clamp(20px,6.4vw,28px)":""}">${s}<small>SGUSD</small></div>
  <div class="loc num">${oculto?"≈ ••••":"≈ "+enLocal(saldo)}</div>
- <div class="cod">${esc((S.u&&S.u.codigo)||"")}</div>
+ <div class="cod">${esc(String((S.u&&S.u.codigo)||"").replace(/^SG-?/i,"").replace(/(.{4})(?=.)/g,"$1 ").replace(/^/,"SG "))}</div>
  <div class="inf"><span class="tit">${esc(String(nombre||"").toUpperCase())}</span><span class="des">MIEMBRO DESDE<b>${esc(String((S.u&&S.u.desde)||new Date().getFullYear()))}</b></span></div></div>`;
 }
 

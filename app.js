@@ -533,7 +533,6 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  if(refBold){try{await fetch(API+"/api/bold/volver?ref="+encodeURIComponent(refBold))}catch(e){}}
  bienvenida();
 })();
-}
 
 /* ---------- Términos y condiciones · Política de datos (sin cifras financieras ni direcciones físicas) ---------- */
 const LEGAL_FECHA="11 de diciembre de 2026";
@@ -579,3 +578,4 @@ function legal(tipo){const x=LEGAL[tipo];if(!x)return;const d=document.createEle
  d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(x.t)}" style="max-height:86vh;overflow:auto;text-align:left"><h2>${esc(x.t)}</h2><div class="legal">${x.h}</div><p class="ts peq" style="margin-top:14px">SKYNETGENESIS S.A.S. · NIT 902115017-1</p><button class="btn" style="margin-top:12px" data-x="1">Cerrar</button></div>`;
  document.body.appendChild(d);d.querySelector("[data-x]").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-legal]");if(a){e.preventDefault();legal(a.dataset.legal)}});
+}

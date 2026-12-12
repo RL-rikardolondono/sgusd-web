@@ -359,6 +359,17 @@ body.ancho .app{max-width:none;padding-bottom:0}
 .mlogo small{font-family:"EB Garamond",Georgia,serif!important;font-variant:small-caps;text-transform:none!important;font-weight:500!important;font-size:14px!important;letter-spacing:.08em!important;margin-top:3px}
 .mcard{font-family:"EB Garamond",Georgia,serif!important;font-weight:600!important;font-size:22px;letter-spacing:.06em;display:inline-flex;align-items:center;gap:8px}
 .mbol{display:inline-flex;align-items:center;gap:10px;font-family:"EB Garamond",Georgia,serif!important;font-variant:small-caps;font-weight:500!important;font-size:19px!important;letter-spacing:.12em!important;color:rgba(214,226,240,.9)!important}
+.guil{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important;opacity:.28;pointer-events:none}
+.t-gold .guil,.t-plat .guil{opacity:.35}
+.medalla{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0!important;opacity:.33;pointer-events:none;display:flex}
+.t-black .medalla{opacity:.45}
+.cod{font-family:"OCR A Std","Courier New",ui-monospace,monospace;font-weight:700;letter-spacing:.2em;font-size:15px;text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 0 rgba(0,0,0,.45);margin-top:4px}
+.tarjeta .loc{font-size:12px;opacity:.85;margin-top:-2px}
+.tarjeta .inf .tit{font-weight:600;letter-spacing:.1em;font-size:12px}
+.des{font-size:8px;letter-spacing:.14em;opacity:.85;display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.1;text-align:right}.des b{font-size:12px;letter-spacing:.1em}
+.billetera .c .cod{margin-top:auto;font-size:12px}
+.billetera .c .pie{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px;font-size:9px;letter-spacing:.12em;font-weight:600;opacity:.9}
+.billetera .c .medalla{opacity:.3}
 </style>
 </head>
 <body>
@@ -367,6 +378,6 @@ body.ancho .app{max-width:none;padding-bottom:0}
 <div class="app" id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="webauthn.min.js"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>

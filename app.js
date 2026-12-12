@@ -342,11 +342,12 @@ async function volverDeBold(ref){try{let r={estado:"pendiente"};for(let i=0;i<4&
 /* ---------- Retirar ---------- */
 function retirar(){ver(barra("Retirar a su banco","inicio")+`<div class="cont">
  <div class="monto"><label for="rm" style="margin:0">Cantidad a retirar</label><input id="rm" class="num" type="number" inputmode="decimal" min="5" step="0.01" value="10"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
- <label for="rb">Banco o billetera</label><select id="rb">${["Bancolombia","Nequi","Daviplata","Davivienda","Banco de Bogotá","BBVA"].map(b=>`<option>${b}</option>`).join("")}</select>
- <label for="rcta">Número de cuenta o celular</label><input id="rcta" maxlength="40" inputmode="numeric" autocomplete="off">
- <div class="card" style="margin-top:14px"><div class="det"><span>Comisión (1 %)</span><b class="num" id="rc"></b></div><div class="det"><span>Recibe en pesos</span><b class="num" id="rr"></b></div><div class="det"><span>Estado</span><b>Lo revisa tesorería</b></div></div>
+ <label for="rb">Banco o billetera</label><select id="rb">${["Bancolombia","Nequi","Daviplata","Davivienda","Banco de Bogotá","BBVA","PayPal"].map(b=>`<option>${b}</option>`).join("")}</select>
+ <label for="rcta" id="rctaL">Número de cuenta o celular</label><input id="rcta" maxlength="60" inputmode="numeric" autocomplete="off">
+ <div class="card" style="margin-top:14px"><div class="det"><span>Comisión (1 %)</span><b class="num" id="rc"></b></div><div class="det"><span id="rrL">Recibe</span><b class="num" id="rr"></b></div><div class="det"><span>Estado</span><b>Lo revisa tesorería</b></div></div>
  <button class="btn" id="bRet">Retirar</button></div>`);
- const calc=()=>{const m=Number($("#rm").value)||0;$("#rc").textContent=f2(m*COM_RETIRO)+" SGUSD";$("#rr").textContent=cop(m*(1-COM_RETIRO)*TASA)};calc();$("#rm").oninput=calc;
+ const calc=()=>{const m=Number($("#rm").value)||0,pp=$("#rb").value==="PayPal";$("#rc").textContent=f2(m*COM_RETIRO)+" SGUSD";$("#rr").textContent=pp?f2(m*(1-COM_RETIRO))+" USD":cop(m*(1-COM_RETIRO)*TASA)};calc();$("#rm").oninput=calc;
+ $("#rb").onchange=()=>{const pp=$("#rb").value==="PayPal";$("#rctaL").textContent=pp?"Correo de su cuenta PayPal":"Número de cuenta o celular";$("#rcta").inputMode=pp?"email":"numeric";calc()};
  $("#bRet").onclick=()=>{const m=Math.round(Number($("#rm").value)*100)/100,bn=$("#rb").value,cta=$("#rcta").value.trim();
   if(!(m>=5))return aviso("El retiro mínimo es 5 SGUSD");if(m>Number(S.u.saldo)+1e-9)return aviso("Saldo insuficiente");if(cta.length<4)return aviso("Escriba el número de cuenta o celular");
   pedirFactor(`Retirar ${f2(m)} SGUSD`,async f=>{const r=await api("/api/retiros",{monto:m.toFixed(2),destino:bn+" · "+cta,...f});await refrescar();

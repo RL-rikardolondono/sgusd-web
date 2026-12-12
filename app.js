@@ -102,7 +102,7 @@ const fondo=n=>`background:#0B1724 url(${FOTO[n]}) center/cover no-repeat;color:
 function tarjetaHTML(nombre,saldo,ojo){
  const s=oculto?"••••••":f2(saldo),nv=nivel(saldo);
  return `<div class="tarjeta foto ${nv.k}" style="${fondo(nv.n)}"><div class="sup"><span class="marca">${SIMB(26)}<span class="mcard">SGUSD</span> <span class="nivel">${nv.n.toUpperCase()}</span></span>${ojo?`<button class="ojo" id="bOjo" aria-label="${oculto?"Mostrar":"Ocultar"} saldo">${ic(oculto?"eye":"eyeoff")}</button>`:''}</div>
- ${GUIL}${MEDALLA(54)}
+ ${GUIL}${MEDALLA(54)}<span class="medalla der">${SIMB(54)}</span>
  <div class="lbl">Saldo disponible</div>
  <div class="cifra num" style="${s.length>14?"font-size:clamp(20px,6.4vw,28px)":""}">${s}<small>SGUSD</small></div>
  <div class="loc num">${oculto?"≈ ••••":"≈ "+enLocal(saldo)}</div>

@@ -22,7 +22,7 @@ async function listo(){$("b3").disabled=true;const w=BigInt(await E.request({met
  if(w<MIN_WEI){msg("e2","En Amoy, pero el saldo de prueba ("+s+" POL) no alcanza. Pida POL de prueba gratis con su dirección y vuelva a pulsar «Cambiar a Amoy».","bad",{url:"https://faucet.polygon.technology/",texto:"Abrir el grifo de Polygon"});return}
  msg("e2","En Amoy. Saldo de prueba: "+s+" POL","ok");const g=guardado();if(g){mostrarPublicada(g);return}$("b3").disabled=false}
 $("b2").onclick=async()=>{try{try{await E.request({method:"wallet_switchEthereumChain",params:[{chainId:AMOY}]})}catch(e){const c=e.code??(e.data&&e.data.originalError&&e.data.originalError.code);
- if(c===4902)await E.request({method:"wallet_addEthereumChain",params:[{chainId:AMOY,chainName:"Polygon Amoy (pruebas)",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://rpc-amoy.polygon.technology"],blockExplorerUrls:[EXP]}]});else throw e}
+ if(c===4902)await E.request({method:"wallet_addEthereumChain",params:[{chainId:AMOY,chainName:"Polygon Amoy (pruebas)",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://polygon-amoy-bor-rpc.publicnode.com"],blockExplorerUrls:[EXP]}]});else throw e}
  if(await red()!==AMOY)throw new Error("No se cambió a Amoy.");await listo()}catch(e){msg("e2",error(e),"bad")}};
 $("b3").onclick=async()=>{if(enviando||guardado())return;$("b3").disabled=true;let tx=null;
  try{if(await red()!==AMOY){msg("e3","Por seguridad solo se publica en Amoy (pruebas).","bad");return}

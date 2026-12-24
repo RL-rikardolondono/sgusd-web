@@ -1,5 +1,5 @@
 {
-const API=(location.hostname==="localhost"||location.hostname==="127.0.0.1")?"http://localhost:3000":"https://sgusd-servidor.onrender.com";
+const API=(location.hostname==="localhost"||location.hostname==="127.0.0.1")?"http://localhost:3000":"https://sgusd.apps.skynetgenesis.com";
 let TASA=4000;const COM_ENVIO=0.005,COM_RETIRO=0.01,CONTRATO="0xe306A3b1D3eBd56423e8F7282e408320398aF7b7";
 let TASAS={cop:4000,fuente:"tasa fija",monedas:{USD:1,COP:4000}};
 const NOMBRES_MON={COP:"Peso colombiano",MXN:"Peso mexicano",PEN:"Sol peruano",ARS:"Peso argentino",CLP:"Peso chileno",BRL:"Real brasileño",VES:"Bolívar",DOP:"Peso dominicano",GTQ:"Quetzal",CRC:"Colón",PAB:"Balboa",EUR:"Euro",USD:"Dólar"};

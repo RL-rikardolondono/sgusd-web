@@ -41,7 +41,7 @@ async function datos(){const fin=parseInt(await rpc("eth_blockNumber",[]),16);
 
 function grafica(s,pu){if(s.length<2)return"";const w=420,h=120,ps=s.map(x=>x.p),mn=Math.min(...ps),mx=Math.max(...ps),rg=(mx-mn)||mx*.1||1;
  const X=i=>6+(w-12)*i/(s.length-1),Y=p=>8+(h-20)*(1-(p-mn)/rg);const d=s.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x.p).toFixed(1)).join(" ");
- return`<svg class="graf" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><path d="${d} L${X(s.length-1)} ${h} L6 ${h}Z" fill="rgba(47,224,168,.15)"/><path d="${d}" fill="none" stroke="#2fe0a8" stroke-width="2.5" stroke-linejoin="round"/>${s.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.p)}" r="3" fill="#2fe0a8"><title>${x.f?new Date(x.f*1000).toLocaleString("es-CO"):""} · ${nfa(x.p)} POL${pu?" · "+usd(x.p*pu):""}</title></circle>`).join("")}</svg>`}
+ return`<svg class="graf" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><path d="${d} L${X(s.length-1)} ${h} L6 ${h}Z" fill="rgba(14,178,76,.12)"/><path d="${d}" fill="none" stroke="#0eb24c" stroke-width="2.5" stroke-linejoin="round"/>${s.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.p)}" r="3" fill="#0eb24c"><title>${x.f?new Date(x.f*1000).toLocaleString("es-CO"):""} · ${nfa(x.p)} POL${pu?" · "+usd(x.p*pu):""}</title></circle>`).join("")}</svg>`}
 
 function pintarPublico(){const P=D.precio,pu=D.polUsd;
  $("#pUsd").textContent=pu?usd(P*pu):nfa(P)+" POL";$("#pPol").textContent=nfa(P)+" POL por SKC"+(pu?" · 1 POL = "+usd(pu):"");

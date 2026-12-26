@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SkyNet Coin (SKC) · Moneda digital de SkyNet Genesis</title>
 <meta name="description" content="SkyNet Coin (SKC): moneda digital de SkyNet Genesis en la red Polygon. Emisión fija de 50 millones, código verificado y precio en vivo.">
-<meta name="theme-color" content="#063d35">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="skc-64.png"><link rel="apple-touch-icon" href="skc-256.png"><meta property="og:image" content="skc-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,6 +69,23 @@ svg.graf text{fill:var(--ts);font-size:11px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b5a4c;border:1px solid var(--vb);color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;z-index:60}
 .dir{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:36px}.cab nav a.ocu{display:none}}
+
+/* ===== Tema claro (estilo SkyNet Mercados, 26 dic 2026) ===== */
+:root{--vd:#0eb24c;--vd2:#0a8f3a;--vc:#f6f7f9;--vb:#eceef2;--tx:#14171c;--ts:#6b7280;--ok:#0eb24c;--mal:#e0362c;--oro:#d99a00}
+body{background:#fff;color:var(--tx)}
+.cab{background:rgba(255,255,255,.92);border-bottom:1px solid var(--vb)}
+.logo{color:var(--tx)}.moneda{box-shadow:none}
+.vid{background:#fff;border:1px solid var(--vb);box-shadow:0 6px 24px rgba(16,24,40,.06);backdrop-filter:none;-webkit-backdrop-filter:none}
+.prim{background:#13c636;color:#fff;box-shadow:none}.prim:hover{background:#0eb24c}
+.sec{background:var(--vc);color:var(--tx);border:1px solid var(--vb)}
+.hero h1 b{background:none;-webkit-background-clip:initial;background-clip:initial;color:#0eb24c}
+.chip{background:#ebf9ef;color:#0a8f3a;border-color:#c9efd5}.chip.no{background:#fdecea;color:#e0362c;border-color:#f6c8c4}
+.ico{background:#ebf9ef;border-color:#c9efd5}.ico svg{stroke:#0eb24c}
+.paso .n{background:#13c636;color:#fff}
+.modal .vid{background:#fff}.modal input{background:#fff;color:var(--tx)}
+.toast{background:#14171c}
+footer{border-top:1px solid var(--vb)}
+a{color:#0a8f3a}
 </style>
 </head>
 <body>
@@ -156,7 +173,7 @@ svg.graf text{fill:var(--ts);font-size:11px}
 
 <footer><div class="env">© 2026 SKYNETGENESIS S.A.S. · SkyNet Coin (SKC) · <a href="https://sgusd.skynetgenesis.com">Dólar SkyNet Genesis (SGUSD)</a> · Soporte: <a href="mailto:soporte@skynetgenesis.com">soporte@skynetgenesis.com</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="moneda.js?v=4"></script>
-<script src="mercados.js?v=3"></script><script>mercadosSkyNet(document.getElementById("zMerc"),{tema:"oscuro"})</script>
+<script src="moneda.js?v=5"></script>
+<script src="mercados.js?v=3"></script><script>mercadosSkyNet(document.getElementById("zMerc"),{tema:"claro"})</script>
 </body>
 </html>

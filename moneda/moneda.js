@@ -30,14 +30,14 @@ async function fechas(bs){const k="skcpub_f_v1",c=leer(k,{});const f=[...new Set
 let D=null;
 async function datos(){const fin=parseInt(await rpc("eth_blockNumber",[]),16);
  const parU=await llamar(FAB,"0xe6a43905"+pad(WPOL)+pad(USDCE)).then(r=>"0x"+r.slice(26)).catch(()=>null);
- const [res,ru,tot,ev]=await Promise.all([reservas(PAR),parU?reservas(parU).catch(()=>null):null,llamar(SKC,"0x18160ddd").then(W),registros(fin)]);
+ const [res,ru,tot,ev,enSafe]=await Promise.all([reservas(PAR),parU?reservas(parU).catch(()=>null):null,llamar(SKC,"0x18160ddd").then(W),registros(fin),saldo(SKC,"0x149058C1FbA02066366f63D546d08e41e4FF5a31")]);
  const rPol=res[0],rSkc=res[1]/1e18,precio=rSkc?rPol/rSkc:0,polUsd=ru?(ru[1]/1e6)/ru[0]:0;
  const tit={},serie=[];let ops=0;
  for(const e of ev){if(e.a===L(SKC)){const de="0x"+e.t[1].slice(26),a="0x"+e.t[2].slice(26),v=W(e.d);tit[de]=(tit[de]||0)-v;tit[a]=(tit[a]||0)+v}
   else if(e.t[0]===T_SW)ops++;else if(e.t[0]===T_SY){const d=e.d.slice(2),r0=W("0x"+d.slice(0,64)),r1=W("0x"+d.slice(64,128));if(r1>0)serie.push({b:e.b,p:r0/r1})}}
  const fe=await fechas(serie.slice(-80).map(s=>s.b));serie.forEach(s=>s.f=fe[s.b]||0);
  const duenos=Object.entries(tit).filter(([a,v])=>v>1e-9&&a!==CERO).length;
- return{fin,tot,rPol,rSkc,precio,polUsd,serie,ops,duenos,ev,hora:new Date()}}
+ return{fin,tot,circ:tot-enSafe,rPol,rSkc,precio,polUsd,serie,ops,duenos,ev,hora:new Date()}}
 
 function grafica(s,pu){if(s.length<2)return"";const w=420,h=120,ps=s.map(x=>x.p),mn=Math.min(...ps),mx=Math.max(...ps),rg=(mx-mn)||mx*.1||1;
  const X=i=>6+(w-12)*i/(s.length-1),Y=p=>8+(h-20)*(1-(p-mn)/rg);const d=s.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x.p).toFixed(1)).join(" ");
@@ -47,7 +47,7 @@ function pintarPublico(){const P=D.precio,pu=D.polUsd;
  $("#pUsd").textContent=pu?usd(P*pu):nfa(P)+" POL";$("#pPol").textContent=nfa(P)+" POL por SKC"+(pu?" · 1 POL = "+usd(pu):"");
  const s=D.serie;if(s.length>1){const c=(s[s.length-1].p/s[0].p-1)*100;$("#pVar").innerHTML=`<span class="chip ${c<0?"no":""}">${c>=0?"▲":"▼"} ${nf(Math.abs(c))} % desde el inicio</span>`}
  $("#graf").innerHTML=grafica(s,pu);
- $("#dTot").textContent=nfa(D.tot)+" SKC";$("#dMerc").textContent=pu?usd(D.tot*P*pu):nfa(D.tot*P)+" POL";$("#dLiq").textContent=pu?usd(D.rPol*2*pu):nfa(D.rPol*2)+" POL";
+ $("#dTot").textContent=nfa(D.tot)+" SKC";$("#dMerc").textContent=nfa(D.circ)+" SKC";$("#dLiq").textContent=pu?usd(D.rPol*2*pu):nfa(D.rPol*2)+" POL";
  $("#dDue").textContent=D.duenos;$("#dOps").textContent=D.ops;$("#dHora").textContent="Actualizado: "+D.hora.toLocaleString("es-CO")+" · bloque "+D.fin.toLocaleString("es-CO")}
 
 // ---------- Billetera ----------

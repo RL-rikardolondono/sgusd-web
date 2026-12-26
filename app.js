@@ -611,7 +611,7 @@ async function polygon(){ver(barra("Mis SGUSD en Polygon","perfil")+`<div class=
  $("#pgRec").onclick=async()=>{const tx=$("#pgTx").value.trim();if(!/^0x[0-9a-fA-F]{64}$/.test(tx))return aviso("Pegue el código completo de la transacción");try{const r=await api("/api/polygon/recibir",{tx});aviso("Acreditados "+f2(r.monto)+" SGUSD");$("#pgTx").value=""}catch(e){aviso(e.message)}};
 }
 function aPanel(){return location.hash==="#skc"&&S.u&&S.u.rol==="superadmin"?skc():superadmin()}
-function merc(id){const el=document.getElementById(id);if(!el)return;const va=()=>window.mercadosSkyNet(el,{tema:"oscuro"});if(window.mercadosSkyNet)va();else{const t=document.createElement("script");t.src="mercados.js?v=2";t.onload=va;document.head.appendChild(t)}}
+function merc(id){const el=document.getElementById(id);if(!el)return;const va=()=>window.mercadosSkyNet(el,{tema:"oscuro"});if(window.mercadosSkyNet)va();else{const t=document.createElement("script");t.src="mercados.js?v=3";t.onload=va;document.head.appendChild(t)}}
 function skc(){const cx={$,$$,ver,ic,aviso,ocupado,ir,S};if(window.skcPanel)return window.skcPanel(cx);const t=document.createElement("script");t.src="skc.js?v=5";t.onload=()=>window.skcPanel(cx);t.onerror=()=>aviso("No se pudo abrir el panel SKC");document.head.appendChild(t)}
 Object.assign(PANT,{skc,bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica,polygon});
 

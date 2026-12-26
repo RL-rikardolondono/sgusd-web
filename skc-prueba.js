@@ -28,7 +28,11 @@ $("b3").onclick=async()=>{if(enviando||guardado())return;$("b3").disabled=true;l
  try{if(await red()!==AMOY){msg("e3","Por seguridad solo se publica en Amoy (pruebas).","bad");return}
   const a=await E.request({method:"eth_accounts"});if(!a||a[0]!==cuenta)throw new Error("La cuenta de MetaMask cambió. Recargue la página.");
   enviando=true;const arg=cuenta.toLowerCase().replace("0x","").padStart(64,"0");
-  tx=await E.request({method:"eth_sendTransaction",params:[{from:cuenta,chainId:AMOY,data:BYTECODE+arg}]});
+  const enviar=()=>E.request({method:"eth_sendTransaction",params:[{from:cuenta,data:BYTECODE+arg}]});
+  try{tx=await enviar()}catch(e){if(!(e&&(e.code===4100||/not been authorized/i.test(e.message||""))))throw e;
+   await E.request({method:"wallet_requestPermissions",params:[{eth_accounts:{}}]});
+   const b=await E.request({method:"eth_accounts"});if(!b||b[0]!==cuenta)throw new Error("La cuenta de MetaMask cambió. Recargue la página.");
+   if(await red()!==AMOY)throw new Error("MetaMask salió de Amoy. Pulse «Cambiar a Amoy».");tx=await enviar()}
   if(!esHex(tx,64))throw new Error("Respuesta inesperada de MetaMask.");guardar({tx});
   msg("e3","Enviado. Esperando confirmación…","",{url:EXP+"/tx/"+tx,texto:"Ver transacción"});
   let r=null;for(let i=0;i<100&&!r;i++){await new Promise(z=>setTimeout(z,3000));try{r=await E.request({method:"eth_getTransactionReceipt",params:[tx]})}catch{}}

@@ -6,7 +6,7 @@ const css=`.mk{font-family:Inter,system-ui,sans-serif}.mk h3{font-family:Sora,In
 .mk .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .mk .c{border-radius:16px;padding:14px 16px 10px;border:1px solid var(--mkb);background:var(--mkf);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .mk .n{font-size:12.5px;opacity:.75;font-weight:600;display:flex;justify-content:space-between;gap:8px}.mk .n b{opacity:.65;font-weight:600}
-.mk .p{font-family:Sora,Inter,sans-serif;font-weight:700;font-size:20px;margin-top:4px;font-variant-numeric:tabular-nums}
+.mk .p{font-family:Sora,Inter,sans-serif;font-weight:700;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px}.mk .p .v{white-space:nowrap}
 .mk .v{font-size:12.5px;font-weight:700;margin-left:6px}.mk .s{color:var(--mks)}.mk .b{color:var(--mkm)}
 .mk svg{display:block;width:100%;height:42px;margin-top:6px}.mk .pie{font-size:11.5px;opacity:.6;margin-top:12px}
 .mk.oscuro{--mkb:rgba(255,255,255,.14);--mkf:rgba(255,255,255,.06);--mks:#5af2b8;--mkm:#ff8f86}

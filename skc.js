@@ -99,6 +99,7 @@ function estilos(){if(document.getElementById("skcCss"))return;const s=document.
 .skc .t-Compra{color:var(--ok);font-weight:700}.skc .t-Venta{color:#F08A80;font-weight:700}.skc .t-Quemado{color:#F0B860;font-weight:700}
 .skc .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .skc .ops .btn{min-height:54px}
+.skc a.btn{text-decoration:none;white-space:nowrap}.skc .fila .btn{min-height:44px;font-size:14px;padding:8px 12px}
 .skc .nota{font-size:13px;color:var(--ts);line-height:1.5}
 .skc .anal li{margin:0 0 8px;line-height:1.45;font-size:14px}
 .skc .barra{height:10px;border-radius:6px;background:var(--sv);overflow:hidden;display:flex}.skc .barra span{display:block;height:100%}
@@ -179,7 +180,7 @@ function pintar(){const pu=D.polUsd,P=D.precio,u=v=>pu?usd(v*pu):"—";
    <button class="btn" id="kEnv">${ic("send")} Enviar SKC desde MetaMask</button>
    <button class="btn sec" id="kRec">${ic("qr")} Recibir SKC</button>
    <a class="btn sec" href="https://app.safe.global/balances?safe=matic:${SAFE}" target="_blank" rel="noopener">${ic("lock")} Enviar desde la bóveda</a>
-   <a class="btn sec" href="https://dapp.quickswap.exchange/swap?currency0=ETH&currency1=${SKC}&swapIndex=0" target="_blank" rel="noopener">${ic("chart")} Comprar o vender SKC</a>
+   <a class="btn sec" href="https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=${SKC}&chainId=137" target="_blank" rel="noopener">${ic("chart")} Comprar o vender SKC</a>
    <a class="btn sec" href="https://dapp.quickswap.exchange/pool?version=v2&from=ETH&to=${SKC}&chainId=137" target="_blank" rel="noopener">${ic("plus")} Agregar o retirar liquidez</a>
    <button class="btn sec" id="kTok">${ic("plus")} Mostrar SKC en MetaMask</button>
    <button class="btn sec" id="kCsv">${ic("dl")} Descargar informe (Excel)</button>

@@ -24,11 +24,14 @@ async function listo(){$("b3").disabled=true;const w=BigInt(await E.request({met
 $("b2").onclick=async()=>{try{try{await E.request({method:"wallet_switchEthereumChain",params:[{chainId:AMOY}]})}catch(e){const c=e.code??(e.data&&e.data.originalError&&e.data.originalError.code);
  if(c===4902)await E.request({method:"wallet_addEthereumChain",params:[{chainId:AMOY,chainName:"Polygon",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://polygon-rpc.com"],blockExplorerUrls:[EXP]}]});else throw e}
  if(await red()!==AMOY)throw new Error("No se cambió a Polygon.");await listo()}catch(e){msg("e2",error(e),"bad")}};
+async function tarifas(){const TIP=30000000000n;let tip=TIP;try{const t=BigInt(await E.request({method:"eth_maxPriorityFeePerGas"}));if(t>tip)tip=t}catch{}
+ const b=await E.request({method:"eth_getBlockByNumber",params:["latest",false]});const base=BigInt((b&&b.baseFeePerGas)||"0x0");
+ return{maxPriorityFeePerGas:"0x"+tip.toString(16),maxFeePerGas:"0x"+(base*2n+tip).toString(16)}}
 $("b3").onclick=async()=>{if(enviando||guardado())return;$("b3").disabled=true;let tx=null;
  try{if(await red()!==AMOY){msg("e3","Por seguridad solo se publica en la red Polygon.","bad");return}
   const a=await E.request({method:"eth_accounts"});if(!a||a[0]!==cuenta)throw new Error("La cuenta de MetaMask cambió. Recargue la página.");
   const tes=($("tes").value||"").trim();if(!esHex(tes,40))throw new Error("Escriba una dirección de tesorería válida (0x y 40 caracteres).");if(tes.toLowerCase()===cuenta.toLowerCase())throw new Error("La tesorería debe ser la Safe multifirma, no esta misma billetera.");if(!$("conf").checked)throw new Error("Marque la casilla de confirmación.");const code=await E.request({method:"eth_getCode",params:[tes,"latest"]});if(!code||code==="0x")throw new Error("Esa dirección no es una Safe (no tiene contrato en Polygon). Revísela.");enviando=true;const arg=tes.toLowerCase().replace("0x","").padStart(64,"0");
-  tx=await E.request({method:"eth_sendTransaction",params:[{from:cuenta,chainId:AMOY,data:BYTECODE+arg}]});
+  tx=await E.request({method:"eth_sendTransaction",params:[{from:cuenta,chainId:AMOY,data:BYTECODE+arg,...(await tarifas())}]});
   if(!esHex(tx,64))throw new Error("Respuesta inesperada de MetaMask.");guardar({tx});
   msg("e3","Enviado. Esperando confirmación…","",{url:EXP+"/tx/"+tx,texto:"Ver transacción"});
   let r=null;for(let i=0;i<100&&!r;i++){await new Promise(z=>setTimeout(z,3000));try{r=await E.request({method:"eth_getTransactionReceipt",params:[tx]})}catch{}}

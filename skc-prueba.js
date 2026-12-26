@@ -24,11 +24,14 @@ async function listo(){$("b3").disabled=true;const w=BigInt(await E.request({met
 $("b2").onclick=async()=>{try{await E.request({method:"wallet_addEthereumChain",params:[{chainId:AMOY,chainName:"Polygon Amoy (pruebas)",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://polygon-amoy-bor-rpc.publicnode.com","https://polygon-amoy.drpc.org"],blockExplorerUrls:[EXP]}]});
  try{await E.request({method:"wallet_switchEthereumChain",params:[{chainId:AMOY}]})}catch(e){}
  if(await red()!==AMOY)throw new Error("No se cambió a Amoy.");if(!cuenta){const a=await E.request({method:"eth_requestAccounts"});cuenta=a[0];msg("e1","Conectado: "+cuenta,"ok")}await listo()}catch(e){msg("e2",/RPC/i.test(error(e))?"El servidor de la red de pruebas falla. En MetaMask acepte el servidor nuevo que se le propone y vuelva a pulsar «Cambiar a Amoy».":error(e),"bad")}};
+async function tarifas(){const TIP=30000000000n;let tip=TIP;try{const t=BigInt(await E.request({method:"eth_maxPriorityFeePerGas"}));if(t>tip)tip=t}catch{}
+ const b=await E.request({method:"eth_getBlockByNumber",params:["latest",false]});const base=BigInt((b&&b.baseFeePerGas)||"0x0");
+ return{maxPriorityFeePerGas:"0x"+tip.toString(16),maxFeePerGas:"0x"+(base*2n+tip).toString(16)}}
 $("b3").onclick=async()=>{if(enviando||guardado())return;$("b3").disabled=true;let tx=null;
  try{if(await red()!==AMOY){msg("e3","Por seguridad solo se publica en Amoy (pruebas).","bad");return}
   const a=await E.request({method:"eth_accounts"});if(!a||a[0]!==cuenta)throw new Error("La cuenta de MetaMask cambió. Recargue la página.");
   enviando=true;const arg=cuenta.toLowerCase().replace("0x","").padStart(64,"0");
-  const enviar=()=>E.request({method:"eth_sendTransaction",params:[{from:cuenta,data:BYTECODE+arg}]});
+  const enviar=()=>(async()=>E.request({method:"eth_sendTransaction",params:[{from:cuenta,data:BYTECODE+arg,...(await tarifas())}]}))();
   try{tx=await enviar()}catch(e){if(!(e&&(e.code===4100||/not been authorized/i.test(e.message||""))))throw e;
    await E.request({method:"wallet_requestPermissions",params:[{eth_accounts:{}}]});
    const b=await E.request({method:"eth_accounts"});if(!b||b[0]!==cuenta)throw new Error("La cuenta de MetaMask cambió. Recargue la página.");

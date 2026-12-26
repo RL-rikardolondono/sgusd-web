@@ -59,7 +59,7 @@ async function conectar(){const E=window.ethereum;
  if(await E.request({method:"eth_chainId"})!==POLY){try{await E.request({method:"wallet_switchEthereumChain",params:[{chainId:POLY}]})}catch{aviso("Cambie MetaMask a la red Polygon");return null}}
  return a}
 async function abrirBilletera(){try{CTA=await conectar()}catch(e){return aviso(e.message||"No se pudo conectar")}if(!CTA)return;
- location.hash="billetera";$("#pub").classList.add("off");$("#bill").classList.add("on");window.scrollTo(0,0);
+ location.hash="billetera";$("#pub").classList.add("off");$("#bill").classList.add("on");document.body.classList.add("verde");window.scrollTo(0,0);
  $("#billCont").innerHTML='<div class="vid saldo">Leyendo su billetera…</div>';
  try{if(!D)D=await datos();await pintarBilletera()}catch(e){$("#billCont").innerHTML='<div class="vid saldo">'+esc(e.message)+'</div>'}}
 async function pintarBilletera(){const a=CTA,P=D.precio,pu=D.polUsd;
@@ -102,7 +102,7 @@ function recibir(){const m=modal(`<h3>Recibir SKC</h3><p style="color:var(--ts)"
  try{new QRCode(m.querySelector("#mQr"),{text:CTA,width:180,height:180})}catch{m.querySelector("#mQr").remove()}
  m.querySelector("#mCp").onclick=()=>navigator.clipboard.writeText(CTA).then(()=>aviso("Dirección copiada"))}
 async function mostrarToken(){try{await window.ethereum.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:SKC,symbol:"SKC",decimals:18,image:new URL("skc-256.png",location.href).href}}});aviso("Listo")}catch(e){aviso(e.message||"Cancelado")}}
-function volver(){$("#bill").classList.remove("on");$("#pub").classList.remove("off");history.replaceState(null,"",location.pathname);window.scrollTo(0,0)}
+function volver(){$("#bill").classList.remove("on");document.body.classList.remove("verde");$("#pub").classList.remove("off");history.replaceState(null,"",location.pathname);window.scrollTo(0,0)}
 
 // ---------- Inicio ----------
 $("#lCon").href=SCAN+"/token/"+SKC;$("#lCon").textContent=SKC;$("#lPar").href=`https://dapp.quickswap.exchange/pool?version=v2&from=ETH&to=${SKC}&chainId=137`;$("#bComprar").href=COMPRAR;

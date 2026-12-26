@@ -86,6 +86,19 @@ body{background:#fff;color:var(--tx)}
 .toast{background:#14171c}
 footer{border-top:1px solid var(--vb)}
 a{color:#0a8f3a}
+/* ===== Mi billetera en verde cristal (combinado, 26 dic 2026) ===== */
+body.verde{--vd:#2fe0a8;--vd2:#18b886;--vc:rgba(255,255,255,.08);--vb:rgba(255,255,255,.16);--tx:#eafff7;--ts:#a8d6c8;--ok:#5af2b8;--mal:#ff8f86;--oro:#f2cf75;color:var(--tx);
+background:radial-gradient(1200px 700px at 85% -10%,rgba(47,224,168,.28),transparent 60%),radial-gradient(900px 600px at -10% 30%,rgba(24,184,134,.22),transparent 60%),linear-gradient(160deg,#063d35,#021f1b 70%);background-attachment:fixed}
+body.verde .cab{background:rgba(2,31,27,.55)}
+body.verde .moneda{box-shadow:0 0 14px rgba(47,224,168,.45)}
+body.verde .vid{background:var(--vc);border:1px solid var(--vb);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+body.verde .prim{background:linear-gradient(135deg,var(--vd),var(--vd2));color:#02261f;box-shadow:0 8px 26px rgba(47,224,168,.35)}
+body.verde .sec{background:var(--vc);color:var(--tx)}
+body.verde .chip{background:rgba(47,224,168,.12);color:var(--ok);border-color:rgba(47,224,168,.3)}
+body.verde .modal .vid{background:rgba(6,61,53,.95)}body.verde .modal input{background:rgba(255,255,255,.06);color:var(--tx)}
+body.verde a{color:var(--vd)}
+body.verde footer{color:var(--ts)}
+body.verde .cab nav a{color:var(--ts)}body.verde .cab nav a:hover{color:var(--tx)}
 </style>
 </head>
 <body>
@@ -173,7 +186,7 @@ a{color:#0a8f3a}
 
 <footer><div class="env">© 2026 SKYNETGENESIS S.A.S. · SkyNet Coin (SKC) · <a href="https://sgusd.skynetgenesis.com">Dólar SkyNet Genesis (SGUSD)</a> · Soporte: <a href="mailto:soporte@skynetgenesis.com">soporte@skynetgenesis.com</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="moneda.js?v=5"></script>
+<script src="moneda.js?v=6"></script>
 <script src="mercados.js?v=3"></script><script>mercadosSkyNet(document.getElementById("zMerc"),{tema:"claro"})</script>
 </body>
 </html>

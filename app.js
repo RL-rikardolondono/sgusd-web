@@ -217,7 +217,7 @@ function grafico(h){if(h.length<2)h=[h[0],h[0]];const mn=Math.min(...h),mx=Math.
  const pts=h.map((v,i)=>[i*300/(h.length-1),mx===mn?35:62-(v-mn)/r*54]);const l=pts.map(p=>p.join(",")).join(" ");
  return `<svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="none" aria-label="Evolución del saldo"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A9BE8" stop-opacity=".35"/><stop offset="1" stop-color="#4A9BE8" stop-opacity="0"/></linearGradient></defs><polygon points="0,70 ${l} 300,70" fill="url(#ga)"/><polyline points="${l}" fill="none" stroke="#4A9BE8" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 const pendientes=()=>S.sol.filter(s=>s.estado==="pendiente");
-async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.saldo),ret=Number(u.retenido||0),pend=pendientes();ver(`
+async function inicio(){if(!S.u)return bienvenida();if(S.u&&S.u.rol==="superadmin")return superadmin();const u=S.u,saldo=Number(u.saldo),ret=Number(u.retenido||0),pend=pendientes();ver(`
 <div class="top">${av(u.nombre)}<div class="esp"><small class="ts">Bienvenido</small><br><b>${esc(u.nombre.split(" ")[0])}</b><br><small class="ts" style="font-size:12px">Cuenta activa: ${esc(u.email)}${u.rol!=="usuario"?" · "+(u.rol==="superadmin"?"Superadministrador":"Cajero"):""}</small></div>
  ${admin()?`<button class="btn sec" data-ir="superadmin" style="width:auto;min-height:44px;padding:8px 14px">${ic("chart")} Centro de mando</button>`:""}
  <button class="redondo" data-ir="notif" aria-label="Solicitudes">${ic("bell")}${pend.length?'<span class="punto"></span>':""}</button></div>
@@ -236,7 +236,7 @@ async function inicio(){if(!S.u)return bienvenida();const u=S.u,saldo=Number(u.s
 async function refrescar(){try{await cargar()}catch(e){aviso(e.message)}}
 
 /* ---------- Enviar ---------- */
-function enviar(pre){pre=pre&&typeof pre==="object"?pre:{};ver(barra(pre.para?"Pagar con QR":"Enviar SGUSD","inicio")+`<div class="cont">
+function enviar(pre){if(S.u&&S.u.rol==="superadmin")return superadmin();pre=pre&&typeof pre==="object"?pre:{};ver(barra(pre.para?"Pagar con QR":"Enviar SGUSD","inicio")+`<div class="cont">
  <button class="btn sec" id="bEsc" style="margin-bottom:12px">${ic("qr")} Pagar con QR (escanear)</button>
  <label for="eb">Correo, celular o código SG- de quien recibe</label><input id="eb" placeholder="ej. persona@correo.com" autocomplete="off" value="${esc(pre.para||"")}">
  <div class="monto"><label for="em" style="margin:0">¿Cuánto quiere enviar?</label><input id="em" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" value="${pre.monto?esc(pre.monto):10}"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)} · toque el número para escribir otra cantidad</div></div>
@@ -261,7 +261,7 @@ async function fetchIdem(ruta,cuerpo,llave){
 }
 
 /* ---------- Recibir ---------- */
-function recibir(){const u=S.u;ver(barra("Recibir SGUSD","inicio")+`<div class="cont"><div class="card" style="text-align:center">
+function recibir(){if(S.u&&S.u.rol==="superadmin")return superadmin();const u=S.u;ver(barra("Recibir SGUSD","inicio")+`<div class="cont"><div class="card" style="text-align:center">
  <p class="ts">Muestre este código o compártalo. También pueden enviarle con su correo.</p>
  <div id="qr" style="display:inline-block;padding:14px;background:#fff;border-radius:18px;border:1px solid var(--bd)"></div>
  <p style="font-size:22px;font-weight:800;letter-spacing:1px;margin:14px 0 4px;word-break:break-all">${esc(u.codigo)}</p><p class="ts peq">${esc(u.nombre)}</p>
@@ -306,7 +306,7 @@ async function escanearQR(){
 }
 
 /* ---------- Recargar ---------- */
-function recargar(){let met="Bold";ver(barra("Recargar saldo","inicio")+`<div class="cont">
+function recargar(){if(S.u&&S.u.rol==="superadmin")return superadmin();let met="Bold";ver(barra("Recargar saldo","inicio")+`<div class="cont">
  <div class="monto"><label for="pc" style="margin:0">Valor en pesos</label><input id="pc" class="num" type="number" inputmode="numeric" min="1000" step="1000" value="100000"></div>
  <div class="rapidos">${[1000,50000,100000,500000,1000000].map(n=>`<button data-r="${n}">${cop(n)}</button>`).join("")}</div>
  <h3>Medio de pago</h3><div class="metodos">${[["Bold","Bold: tarjeta, PSE o Nequi"],["Consignación bancaria","Transferencia a llave Bre-B"],["Efectivo en oficina","Efectivo en oficina"]].map(([m,t])=>`<button data-m="${m}" class="${m===met?"on":""}">${t}</button>`).join("")}</div>
@@ -340,7 +340,7 @@ async function volverDeBold(ref){try{let r={estado:"pendiente"};for(let i=0;i<4&
  else aviso(r.estado==="revisar"?"Recibimos su pago y lo estamos revisando":"Bold aún no confirma el pago; se acreditará solo en unos minutos")}catch(e){aviso(e.message)}}
 
 /* ---------- Retirar ---------- */
-function retirar(){ver(barra("Retirar a su banco","inicio")+`<div class="cont">
+function retirar(){if(S.u&&S.u.rol==="superadmin")return superadmin();ver(barra("Retirar a su banco","inicio")+`<div class="cont">
  <div class="monto"><label for="rm" style="margin:0">Cantidad a retirar</label><input id="rm" class="num" type="number" inputmode="decimal" min="5" step="0.01" value="10"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
  <label for="rb">Banco o billetera</label><select id="rb">${["Bancolombia","Nequi","Daviplata","Davivienda","Banco de Bogotá","BBVA","PayPal"].map(b=>`<option>${b}</option>`).join("")}</select>
  <label for="rcta" id="rctaL">Número de cuenta o celular</label><input id="rcta" maxlength="60" inputmode="numeric" autocomplete="off">
@@ -361,7 +361,7 @@ function exito(t,cifra,filas,volver="inicio"){ver(`<div class="cont"><div class=
  <button class="btn" data-ir="${volver}">Listo</button></div>`);aviso(t)}
 
 /* ---------- Actividad ---------- */
-async function actividad(f="todo"){const l=S.mov.filter(m=>f==="todo"||(f==="in")===mas(m));
+async function actividad(f="todo"){if(S.u&&S.u.rol==="superadmin")return superadmin();const l=S.mov.filter(m=>f==="todo"||(f==="in")===mas(m));
  const ent=S.mov.filter(mas).reduce((a,m)=>a+valorMov(m),0),sal=S.mov.filter(m=>!mas(m)).reduce((a,m)=>a+valorMov(m),0);
  ver(`<div class="top"><h1 style="margin:0">Actividad</h1></div><div class="cont">
  <div class="kpi"><div><small>Entradas</small><b class="num" style="color:var(--ok)">+${f2(ent)}</b></div><div><small>Salidas</small><b class="num" style="color:var(--mal)">−${f2(sal)}</b></div></div>
@@ -437,7 +437,7 @@ let A={};
 async function superadmin(){if(!admin())return inicio();
  try{const sup=S.u.rol==="superadmin";const [r,us,so,bi,ve]=await Promise.all([api("/api/admin/resumen"),api("/api/admin/usuarios"),api("/api/admin/solicitudes"),sup?api("/api/admin/bitacora"):Promise.resolve({registros:[]}),(sup?api("/api/admin/verificacion"):Promise.resolve({})).catch(()=>({}))]);A={r,us:us.usuarios,so:so.solicitudes,bi:bi.registros,sup,ve};if(ve&&ve.explorador)RED={base:ve.explorador,contrato:ve.contrato||null}}catch(e){return aviso(e.message)}
  const {r,us,so,bi,sup}=A,e=Number(r.circulacion)+Number(r.comisiones),res=Math.min(Number(r.reserva),Number(r.reserva_cert??r.reserva)),cob=e?Math.min(res/e,1):1,pct=e?Math.round(res/e*1000)/10:100;
- ver(`<div class="top"><div class="esp"><small class="ts">SkyNet Genesis</small><h1 style="margin:0">${sup?"Centro de mando":"Panel de control"}</h1><small class="ts" style="display:block">Sesión activa: <b>${esc(S.u.nombre)}</b> · ${esc(S.u.email)}</small>${sup?`<small class="ts"><a href="#zBanco" data-salto>Banco SGUSD</a> · <a href="#zSkc" data-salto>SkyNet Coin (SKC)</a></small>`:""}</div><button class="btn sec" data-ir="inicio" style="width:auto;min-height:44px;padding:8px 16px">${ic("home")} Mi billetera · enviar dinero</button><button class="redondo" id="bSal" aria-label="Salir">${ic("out")}</button></div><div class="cont${sup?" tablero":""}">
+ ver(`<div class="top"><div class="esp"><small class="ts">SkyNet Genesis</small><h1 style="margin:0">${sup?"Centro de mando":"Panel de control"}</h1><small class="ts" style="display:block">Sesión activa: <b>${esc(S.u.nombre)}</b> · ${esc(S.u.email)}</small>${sup?`<small class="ts"><a href="#zBanco" data-salto>Banco SGUSD</a> · <a href="#zSkc" data-salto>SkyNet Coin (SKC)</a></small>`:""}</div>${sup?"":`<button class="btn sec" data-ir="inicio" style="width:auto;min-height:44px;padding:8px 16px">${ic("home")} Mi billetera · enviar dinero</button>`}<button class="redondo" id="bSal" aria-label="Salir">${ic("out")}</button></div><div class="cont${sup?" tablero":""}">
  ${sup?`<h2 class="secc" id="zBanco">${ic("bank",'style="vertical-align:-4px;color:var(--azc)"')} Banco SGUSD</h2>`:""}
  <div class="kpi"><div class="ancho"><small>SGUSD en circulación</small><b class="num">${f2(r.circulacion)}</b></div><div class="ancho"><small>Reserva en dólares</small><b class="num">${f2(r.reserva)}</b></div><div><small>Comisiones ganadas</small><b class="num" style="color:var(--ok)">${f2(r.comisiones)}</b></div><div><small>Usuarios</small><b class="num">${r.usuarios}</b></div></div>
  <div class="card"><div class="anillo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--sv)" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="${r.respaldada?"var(--ok)":"var(--mal)"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${264*cob} 264" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${pct}%</text></svg>

@@ -606,7 +606,7 @@ async function polygon(){ver(barra("Mis SGUSD en Polygon","perfil")+`<div class=
   pedirFactor("Enviar "+f2(m)+" SGUSD a Polygon",async f=>{const r=await api("/api/polygon/enviar",{direccion:d,monto:m.toFixed(2),...f});aviso("Enviado a Polygon");refrescar();polygon()})};
  $("#pgRec").onclick=async()=>{const tx=$("#pgTx").value.trim();if(!/^0x[0-9a-fA-F]{64}$/.test(tx))return aviso("Pegue el código completo de la transacción");try{const r=await api("/api/polygon/recibir",{tx});aviso("Acreditados "+f2(r.monto)+" SGUSD");$("#pgTx").value=""}catch(e){aviso(e.message)}};
 }
-function skc(){const cx={$,$$,ver,ic,aviso,ocupado,ir,S};if(window.skcPanel)return window.skcPanel(cx);const t=document.createElement("script");t.src="skc.js?v=2";t.onload=()=>window.skcPanel(cx);t.onerror=()=>aviso("No se pudo abrir el panel SKC");document.head.appendChild(t)}
+function skc(){const cx={$,$$,ver,ic,aviso,ocupado,ir,S};if(window.skcPanel)return window.skcPanel(cx);const t=document.createElement("script");t.src="skc.js?v=3";t.onload=()=>window.skcPanel(cx);t.onerror=()=>aviso("No se pudo abrir el panel SKC");document.head.appendChild(t)}
 Object.assign(PANT,{skc,bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica,polygon});
 
 /* ---------- Instalar en el PC o celular ---------- */

@@ -17,7 +17,7 @@ const SKC="0xd016f4a69d19a23201f945171ba68530686f8b6c",SAFE="0x149058C1FbA020663
 const L=a=>String(a||"").toLowerCase(),corto=a=>a?a.slice(0,6)+"…"+a.slice(-4):"—",nom=a=>NOMBRES[L(a)]||corto(a);
 const esc=window.esc||(s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
 const nf=(n,d=2)=>Number(n||0).toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
-const nfa=n=>{n=Number(n||0);const a=Math.abs(n);return nf(n,a>=1000?0:a>=1?2:a>=0.01?4:6)};
+const nfa=n=>{n=Number(n||0);const a=Math.abs(n);if(a<1e-9)return"0";return nf(n,a>=1000?0:a>=1?2:a>=0.01?4:6)};
 const usd=n=>"US$ "+nf(n,Math.abs(n)<1?4:2);
 const W=x=>Number(BigInt(x))/1e18,hx=n=>"0x"+n.toString(16),pad=a=>a.toLowerCase().replace("0x","").padStart(64,"0");
 const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
@@ -72,7 +72,8 @@ async function cargarTodo(avance){
    movs.push({b:e.b,h:e.h,tipo:compra?"Compra":"Venta",de:compra?PAR:"0x"+e.t[1].slice(26),a:compra?"0x"+e.t[2].slice(26):PAR,skc,pol,swap:1})}
   else if(e.t[0]===T_SY){const d=e.d.slice(2),r0=W("0x"+d.slice(0,64)),r1=W("0x"+d.slice(64,128));if(r1>0)serie.push({b:e.b,p:r0/r1,r0,r1})}
   else if(e.t[0]===T_MI||e.t[0]===T_BU){const d=e.d.slice(2);movs.push({b:e.b,h:e.h,tipo:e.t[0]===T_MI?"Liquidez +":"Liquidez −",de:"0x"+e.t[1].slice(26),a:PAR,pol:W("0x"+d.slice(0,64)),skc:W("0x"+d.slice(64,128))})}}
- const ultimos=movs.slice(-150);
+ const conSwap=new Set(movs.filter(m=>m.swap||m.tipo.startsWith("Liquidez")).map(m=>m.h));
+ const ultimos=movs.filter(m=>!(m.tipo==="Envío"&&conSwap.has(m.h))).slice(-150);
  const [fe,qu]=await Promise.all([fechas(ultimos.map(m=>m.b).concat(serie.slice(-120).map(s=>s.b))),quienes(ultimos.filter(m=>m.swap||m.tipo.startsWith("Liquidez")).map(m=>m.h))]);
  for(const m of ultimos){m.f=fe[m.b]||0;if(qu[m.h])m.quien=qu[m.h]}
  for(const s of serie)s.f=fe[s.b]||0;
@@ -124,9 +125,9 @@ function grafPrecio(serie,polUsd){if(serie.length<2)return'<p class="nota">La gr
  <p class="nota">Precio de 1 SKC en POL después de cada operación. Pase el mouse por los puntos para ver fecha y valor.</p>`}
 function grafReparto(D){const otros=Math.max(D.total-D.sSafe-D.sMia-D.sPar,0),quem=Math.max(TOTAL-D.total,0);
  const p=[["Bóveda Safe",D.sSafe,"var(--azc)"],["Mercado QuickSwap",D.sPar,"#B48CF0"],["Su MetaMask",D.sMia,"var(--ok)"],["Otras billeteras",otros,"#F0B860"],["Quemadas",quem,"#F08A80"]];
- const pct=v=>v/TOTAL*100;
+ const pct=v=>v/TOTAL*100,pf=v=>{const x=pct(v);return x===0?"0":x<0.01?"menos de 0,01":nf(x)};
  return`<div class="barra">${p.map(([n,v,c])=>`<span style="width:${pct(v)}%;background:${c}" title="${n}"></span>`).join("")}</div>
- <div class="ley">${p.map(([n,v,c])=>`<span><b style="background:${c}"></b>${n}: <strong>${nfa(v)}</strong> (${nf(pct(v),pct(v)<0.01&&v>0?6:2)} %)</span>`).join("")}</div>`}
+ <div class="ley">${p.map(([n,v,c])=>`<span><b style="background:${c}"></b>${n}: <strong>${nfa(v)}</strong> (${pf(v)} %)</span>`).join("")}</div>`}
 
 // ---------- Pantalla ----------
 let D=null,filtro="Todos";
@@ -144,7 +145,7 @@ function analisis(D){const out=[],pu=D.polUsd;
  const parte=D.lpTot?D.lpMia/D.lpTot*100:0;out.push(`Usted es dueño del <b>${nf(parte)} %</b> del mercado. Si lo retira hoy recibiría unas <b>${nfa(D.rPol*parte/100)} POL</b> y <b>${nfa(D.rSkc*parte/100)} SKC</b>.`);
  out.push(`Operaciones en el mercado: <b>${D.compras}</b> compras y <b>${D.ventas}</b> ventas, de <b>${D.compradores}</b> compradores distintos. Volumen total: ${nfa(D.vol.skc)} SKC (${nfa(D.vol.pol)} POL${pu?" ≈ "+usd(D.vol.pol*pu):""}).`);
  const gan=D.vol.pol*0.003*(parte/100);if(gan>0)out.push(`Comisiones ganadas como dueño del mercado (0,3 % por operación): unas <b>${nfa(gan)} POL</b>${pu?" ≈ "+usd(gan*pu):""}.`);
- const imp=D.rSkc?(100/D.rSkc)*100:0;out.push(`Profundidad: con la liquidez actual, una compra de 100 SKC movería el precio cerca de <b>${nf(Math.min(imp*2,999))} %</b>. Mercado ${D.rPol*pu<1000?"<b>muy pequeño</b>: cualquier compra mueve mucho el precio":"con profundidad moderada"}.`);
+ const dy=Math.min(1,D.rSkc/2),imp=D.rSkc>dy?((D.rSkc/(D.rSkc-dy))**2-1)*100:0;out.push(`Profundidad: hoy, comprar ${nfa(dy)} SKC subiría el precio cerca de <b>${nf(imp)} %</b>. Mercado ${D.rPol*(pu||0)<1000?"<b>muy pequeño</b>: cualquier compra mueve mucho el precio":"con profundidad moderada"}.`);
  out.push(`La bóveda guarda el <b>${nf(D.sSafe/TOTAL*100)} %</b> de todas las SKC; circulan fuera de ella ${nfa(D.total-D.sSafe)} SKC.`);
  if(D.polMia<0.5)out.push(`<span style="color:#F0B860">⚠ Su MetaMask tiene poco POL (${nfa(D.polMia)}). Cada operación cuesta una pequeña tarifa en POL.</span>`);
  const bots=D.movs.filter(m=>m.swap&&m.quien&&L(m.quien)!==L(MIA)).length;if(bots)out.push(`Hubo ${bots} operaciones de terceros. En mercados nuevos casi siempre son robots automáticos; no son clientes.`);
@@ -152,14 +153,14 @@ function analisis(D){const out=[],pu=D.polUsd;
 function pintar(){const pu=D.polUsd,P=D.precio,u=v=>pu?usd(v*pu):"—";
  const circ=D.total-D.sSafe,valMerc=circ*P,valTot=D.total*P,liq=D.rPol*2;
  const parte=D.lpTot?D.lpMia/D.lpTot:0,miPar={pol:D.rPol*parte,skc:D.rSkc*parte};
- const miSkc=D.sMia+miPar.skc+D.sSafe,miPol=D.polMia+miPar.pol+D.polSafe,patr=miSkc*P+miPol;
+ const disp=D.polMia+miPar.pol+(D.sMia+miPar.skc)*P;
  const hora=D.hora.toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"});
  ver(`<div class="skc">
  <div class="tope"><button class="redondo" data-ir="superadmin" aria-label="Volver">${ic("back")}</button><div class="esp"><small class="ts">SkyNet Genesis · solo superadministrador</small><h1>SkyNet Coin · Centro de mando</h1><small class="ts">Datos tomados de Polygon · ${esc(hora)} · bloque ${D.fin.toLocaleString("es-CO")}</small></div>
   <button class="btn sec" id="kAct" style="width:auto">${ic("down",'style="transform:rotate(180deg)"')} Actualizar</button></div>
  <div class="k6">
   <div><small>Precio de 1 SKC</small><b>${nfa(P)} POL</b><i>${u(P)}</i></div>
-  <div><small>Su patrimonio en SKC y POL</small><b>${pu?usd(patr*pu):nfa(patr)+" POL"}</b><i>incluye bóveda, MetaMask y mercado</i></div>
+  <div><small>Su dinero que se puede mover hoy</small><b>${pu?usd(disp*pu):nfa(disp)+" POL"}</b><i>MetaMask + su parte del mercado (sin la bóveda)</i></div>
   <div><small>Valor de lo que circula</small><b>${pu?usd(valMerc*pu):nfa(valMerc)+" POL"}</b><i>${nfa(circ)} SKC fuera de la bóveda</i></div>
   <div><small>Valor teórico de las ${nfa(D.total)} SKC</small><b>${pu?usd(valTot*pu):nfa(valTot)+" POL"}</b><i>a precio de mercado (no es dinero disponible)</i></div>
   <div><small>Liquidez del mercado</small><b>${pu?usd(liq*pu):nfa(liq)+" POL"}</b><i>${nfa(D.rPol)} POL + ${nfa(D.rSkc)} SKC</i></div>
@@ -193,7 +194,7 @@ function pintar(){const pu=D.polUsd,P=D.precio,u=v=>pu?usd(v*pu):"—";
   <div class="filtros">${["Todos","Compra","Venta","Envío","Liquidez"].map(f=>`<button data-fil="${f}" class="${f===filtro?"on":""}">${f==="Envío"?"Envíos":f==="Todos"?"Todos":f==="Liquidez"?"Liquidez":f+"s"}</button>`).join("")}</div>
   <div class="rollo" id="kMov"></div></div>
  <div class="card"><h3>Dueños de SKC <span class="chip">${D.titulares.length}</span></h3><div class="rollo"><table class="tabla"><thead><tr><th>Cuenta</th><th style="text-align:right">SKC</th><th style="text-align:right">% del total</th><th style="text-align:right">Valor</th></tr></thead><tbody>
-  ${D.titulares.map(([a,v])=>`<tr><td><a href="${SCAN}/token/${SKC}?a=${a}" target="_blank" rel="noopener">${esc(nom(a))}</a></td><td class="n">${nfa(v)}</td><td class="n">${nf(v/TOTAL*100,v/TOTAL*100<0.01?6:2)} %</td><td class="n">${u(v*P)}</td></tr>`).join("")}</tbody></table></div></div>
+  ${D.titulares.map(([a,v])=>`<tr><td><a href="${SCAN}/token/${SKC}?a=${a}" target="_blank" rel="noopener">${esc(nom(a))}</a></td><td class="n">${nfa(v)}</td><td class="n">${v/TOTAL*100<0.01?"menos de 0,01":nf(v/TOTAL*100)} %</td><td class="n">${u(v*P)}</td></tr>`).join("")}</tbody></table></div></div>
  <div class="card"><h3>Datos de la moneda</h3>
   <div class="det"><span>Nombre</span><b>SkyNet Coin (SKC)</b></div><div class="det"><span>Red</span><b>Polygon</b></div>
   <div class="det"><span>Emisión total</span><b>${nf(TOTAL,0)} SKC · fija, nadie puede crear más</b></div><div class="det"><span>En existencia</span><b>${nfa(D.total)} SKC</b></div>
@@ -209,7 +210,7 @@ function pintarMovs(){const z=$("#kMov");if(!z)return;
  const m=D.movs.filter(x=>filtro==="Todos"||(filtro==="Liquidez"?x.tipo.startsWith("Liquidez"):x.tipo===filtro));
  const fx=f=>f?new Date(f*1000).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):"—";
  z.innerHTML=m.length?`<table class="tabla"><thead><tr><th>Fecha</th><th>Tipo</th><th>De</th><th>Para</th><th style="text-align:right">SKC</th><th style="text-align:right">POL</th><th></th></tr></thead><tbody>
- ${m.map(x=>`<tr><td>${fx(x.f)}</td><td class="t-${esc(x.tipo)}">${esc(x.tipo)}</td><td>${esc(x.swap&&x.tipo==="Venta"&&x.quien?nom(x.quien):nom(x.de))}</td><td>${esc(x.swap&&x.tipo==="Compra"&&x.quien?nom(x.quien):nom(x.a))}</td><td class="n">${nfa(x.skc)}</td><td class="n">${x.pol?nfa(x.pol):"—"}</td><td><a href="${SCAN}/tx/${x.h}" target="_blank" rel="noopener">Ver</a></td></tr>`).join("")}</tbody></table>`:'<p class="nota">No hay movimientos de este tipo.</p>'}
+ ${m.map(x=>`<tr><td>${fx(x.f)}</td><td class="t-${esc(x.tipo)}">${esc(x.tipo)}</td><td>${esc((x.tipo==="Venta"||x.tipo.startsWith("Liquidez"))&&x.quien?nom(x.quien):nom(x.de))}</td><td>${esc(x.swap&&x.tipo==="Compra"&&x.quien?nom(x.quien):nom(x.a))}</td><td class="n">${nfa(x.skc)}</td><td class="n">${x.pol?nfa(x.pol):"—"}</td><td><a href="${SCAN}/tx/${x.h}" target="_blank" rel="noopener">Ver</a></td></tr>`).join("")}</tbody></table>`:'<p class="nota">No hay movimientos de este tipo.</p>'}
 
 // ---------- Operaciones con MetaMask ----------
 async function cuenta(){const E=window.ethereum;

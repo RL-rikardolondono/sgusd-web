@@ -200,7 +200,7 @@ function bienvenida(){ver(`
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
  api("/api/transparencia").then(t=>{const z=$("#zTransp");if(z)z.innerHTML=(t.respaldada?`<span class="chip ok">Respaldo 1 a 1 · ${t.cobertura}% · según extracto bancario</span>`:`<span class="chip no">Verificación en curso</span>`)+(t.sello?` <span class="ts">Último sello en Polygon: ${esc(fecha(t.sello.fecha))}</span>`:"")+(t.verificar&&t.verificar.enlace?` <a class="chip ok" style="text-decoration:none" href="${esc(t.verificar.enlace)}" target="_blank" rel="noopener">Verificar en Polygon ↗</a>`:"")}).catch(()=>{});
  $("#bSocios").onclick=e=>{e.preventDefault();accesoSocios()};
- const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():superadmin()});
+ const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():aPanel()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
   
  montarInstalar();
@@ -608,6 +608,7 @@ async function polygon(){ver(barra("Mis SGUSD en Polygon","perfil")+`<div class=
   pedirFactor("Enviar "+f2(m)+" SGUSD a Polygon",async f=>{const r=await api("/api/polygon/enviar",{direccion:d,monto:m.toFixed(2),...f});aviso("Enviado a Polygon");refrescar();polygon()})};
  $("#pgRec").onclick=async()=>{const tx=$("#pgTx").value.trim();if(!/^0x[0-9a-fA-F]{64}$/.test(tx))return aviso("Pegue el código completo de la transacción");try{const r=await api("/api/polygon/recibir",{tx});aviso("Acreditados "+f2(r.monto)+" SGUSD");$("#pgTx").value=""}catch(e){aviso(e.message)}};
 }
+function aPanel(){return location.hash==="#skc"&&S.u&&S.u.rol==="superadmin"?skc():superadmin()}
 function skc(){const cx={$,$$,ver,ic,aviso,ocupado,ir,S};if(window.skcPanel)return window.skcPanel(cx);const t=document.createElement("script");t.src="skc.js?v=5";t.onload=()=>window.skcPanel(cx);t.onerror=()=>aviso("No se pudo abrir el panel SKC");document.head.appendChild(t)}
 Object.assign(PANT,{skc,bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica,polygon});
 
@@ -631,7 +632,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
  if(ok){try{const v=await fetch(API+"/api/verificacion").then(r=>r.json());RED.base=v.explorador||RED.base;VERIF=v.sello||null}catch(e){}}
  if(!ok){bienvenida();return aviso("El servidor no responde. Intente en unos minutos.")}
  const refBold=new URLSearchParams(location.search).get("bold-order-id");
- if(S.token){try{await cargar();if(refBold){inicio();return volverDeBold(refBold)}return S.u.rol==="usuario"?inicio():superadmin()}catch(e){ponerToken(null)}}
+ if(S.token){try{await cargar();if(refBold){inicio();return volverDeBold(refBold)}return S.u.rol==="usuario"?inicio():aPanel()}catch(e){ponerToken(null)}}
  if(refBold){try{await fetch(API+"/api/bold/volver?ref="+encodeURIComponent(refBold))}catch(e){}}
  bienvenida();
 })();

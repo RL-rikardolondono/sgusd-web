@@ -83,7 +83,7 @@ async function cargarTodo(avance){
 
 // ---------- Estilos ----------
 function estilos(){if(document.getElementById("skcCss"))return;const s=document.createElement("style");s.id="skcCss";s.textContent=`
-.skc{max-width:1280px;margin:0 auto;padding:16px}
+.skc{max-width:1280px;margin:0 auto;padding:16px}.skc.incr{padding:0 18px 30px}
 .skc h1{font-size:24px;margin:0}.skc h3{margin:0 0 10px;font-size:16px}
 .skc .tope{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.skc .tope .esp{flex:1;min-width:200px}
 .skc .k6{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
@@ -131,9 +131,9 @@ function grafReparto(D){const otros=Math.max(D.total-D.sSafe-D.sMia-D.sPar,0),qu
  <div class="ley">${p.map(([n,v,c])=>`<span><b style="background:${c}"></b>${n}: <strong>${nfa(v)}</strong> (${pf(v)} %)</span>`).join("")}</div>`}
 
 // ---------- Pantalla ----------
-let D=null,filtro="Todos";
+let D=null,filtro="Todos",raiz=null;
 async function panel(cx){
- if(cx)({$,$$,ver,ic,aviso,ocupado,ir,S}=cx);
+ raiz=null;if(cx)({$,$$,ver,ic,aviso,ocupado,ir,S}=cx);
  if(!(S&&S.u&&S.u.rol==="superadmin")){aviso("Solo el superadministrador");return ir("inicio")}
  estilos();
  ver(`<div class="skc"><div class="tope"><button class="redondo" data-ir="superadmin" aria-label="Volver">${ic("back")}</button><div class="esp"><small class="ts">SkyNet Genesis · solo superadministrador</small><h1>SkyNet Coin · Centro de mando</h1></div></div>
@@ -156,10 +156,10 @@ function pintar(){const pu=D.polUsd,P=D.precio,u=v=>pu?usd(v*pu):"—";
  const parte=D.lpTot?D.lpMia/D.lpTot:0,miPar={pol:D.rPol*parte,skc:D.rSkc*parte};
  const disp=D.polMia+miPar.pol+(D.sMia+miPar.skc)*P;
  const hora=D.hora.toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"});
- ver(`<div class="skc">
- <div class="tope"><button class="redondo" data-ir="superadmin" aria-label="Volver">${ic("back")}</button><div class="esp"><small class="ts">SkyNet Genesis · solo superadministrador</small><h1>SkyNet Coin · Centro de mando</h1><small class="ts">Datos tomados de Polygon · ${esc(hora)} · bloque ${D.fin.toLocaleString("es-CO")}</small></div>
+ const tope=` <div class="tope"><button class="redondo" data-ir="superadmin" aria-label="Volver">${ic("back")}</button><div class="esp"><small class="ts">SkyNet Genesis · solo superadministrador</small><h1>SkyNet Coin · Centro de mando</h1><small class="ts">Datos tomados de Polygon · ${esc(hora)} · bloque ${D.fin.toLocaleString("es-CO")}</small></div>
   <button class="btn sec" id="kAct" style="width:auto">${ic("down",'style="transform:rotate(180deg)"')} Actualizar</button></div>
- <div class="k6">
+`;
+ const cuerpo=` <div class="k6">
   <div><small>Precio de 1 SKC</small><b>${nfa(P)} POL</b><i>${u(P)}</i></div>
   <div><small>Su dinero que se puede mover hoy</small><b>${pu?usd(disp*pu):nfa(disp)+" POL"}</b><i>MetaMask + su parte del mercado (sin la bóveda)</i></div>
   <div><small>Valor de lo que circula</small><b>${pu?usd(valMerc*pu):nfa(valMerc)+" POL"}</b><i>${nfa(circ)} SKC fuera de la bóveda</i></div>
@@ -200,9 +200,10 @@ function pintar(){const pu=D.polUsd,P=D.precio,u=v=>pu?usd(v*pu):"—";
   <div class="det"><span>Nombre</span><b>SkyNet Coin (SKC)</b></div><div class="det"><span>Red</span><b>Polygon</b></div>
   <div class="det"><span>Emisión total</span><b>${nf(TOTAL,0)} SKC · fija, nadie puede crear más</b></div><div class="det"><span>En existencia</span><b>${nfa(D.total)} SKC</b></div>
   <div class="det"><span>Contrato</span><b class="dir"><a href="${SCAN}/token/${SKC}" target="_blank" rel="noopener">${SKC}</a></b></div>
-  <div class="det"><span>Código verificado</span><b>Sourcify y Polygonscan ✓</b></div></div>
- </div>`);
- document.body.classList.add("ancho");pintarMovs();
+  <div class="det"><span>Código verificado</span><b>Sourcify y Polygonscan ✓</b></div></div>`;
+ if(raiz){raiz.innerHTML=`<h2 class="secc">SkyNet Coin (SKC)</h2><div class="tope"><div class="esp"><small class="ts">Datos tomados de Polygon · ${esc(hora)} · bloque ${D.fin.toLocaleString("es-CO")}</small></div><button class="btn sec" id="kAct" style="width:auto">Actualizar SKC</button></div>`+cuerpo}
+ else{ver(`<div class="skc">`+tope+cuerpo+`</div>`);document.body.classList.add("ancho")}
+ pintarMovs();
  $("#kAct").onclick=()=>ocupado($("#kAct"),async()=>{D=await cargarTodo();pintar();aviso("Actualizado")});
  $$("[data-cop]").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cop).then(()=>aviso("Dirección copiada"),()=>aviso(b.dataset.cop))});
  $$("[data-fil]").forEach(b=>b.onclick=()=>{filtro=b.dataset.fil;$$("[data-fil]").forEach(x=>x.classList.toggle("on",x===b));pintarMovs()});
@@ -256,5 +257,8 @@ function csv(){const fx=f=>f?new Date(f*1000).toLocaleString("es-CO"):"";const q
  const b=new Blob(["\ufeff"+filas.map(f=>f.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="informe-skc-"+new Date().toISOString().slice(0,10)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 
-window.skcPanel=panel;
+async function incrustar(cx,z){({$,$$,ver,ic,aviso,ocupado,ir,S}=cx);if(!(S&&S.u&&S.u.rol==="superadmin")||!z)return;estilos();raiz=z;
+ try{D=await cargarTodo(p=>{const a=$("#skcAv");if(a)a.textContent="Leyendo movimientos de SKC: "+p+" %"})}catch(e){const a=$("#skcAv");if(a)a.textContent=e.message;return}
+ if(document.body.contains(z))pintar()}
+window.skcPanel=panel;window.skcIncrustar=incrustar;
 })();

@@ -373,6 +373,12 @@ body.ancho .app{max-width:none;padding-bottom:0}
 .billetera .c .medalla{opacity:.3}
 .tarjeta .medalla{opacity:.2}.tarjeta.t-black .medalla{opacity:.24}
 .tarjeta .medalla.der{left:auto;right:7%;top:38%;transform:translateY(-50%);opacity:.4}
+body.ancho .tablero{max-width:1280px;margin:0 auto;columns:3 360px;column-gap:14px}
+body.ancho .tablero>*{break-inside:avoid}body.ancho .tablero>.card{display:block;width:100%}
+body.ancho .tablero>.kpi,body.ancho .tablero>.secc{column-span:all}
+body.ancho .tablero>.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}body.ancho .tablero>.kpi>div{grid-column:auto!important}
+.secc{font-size:20px;margin:18px 0 6px}.skc.incr{padding:0 18px 30px}
+body.ancho .top{max-width:1280px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -381,6 +387,6 @@ body.ancho .app{max-width:none;padding-bottom:0}
 <div class="app" id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="webauthn.min.js"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>

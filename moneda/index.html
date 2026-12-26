@@ -6,7 +6,7 @@
 <title>SkyNet Coin (SKC) · Moneda digital de SkyNet Genesis</title>
 <meta name="description" content="SkyNet Coin (SKC): moneda digital de SkyNet Genesis en la red Polygon. Emisión fija de 50 millones, código verificado y precio en vivo.">
 <meta name="theme-color" content="#063d35">
-<link rel="icon" href="../icono-192.png">
+<link rel="icon" href="skc-64.png"><link rel="apple-touch-icon" href="skc-256.png"><meta property="og:image" content="skc-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +19,14 @@ a{color:var(--vd)}h1,h2,h3{font-family:Sora,sans-serif;margin:0}
 .cab{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(2,31,27,.55);border-bottom:1px solid var(--vb)}
 .cab .env{display:flex;align-items:center;gap:14px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;font-size:19px;text-decoration:none;color:var(--tx)}
-.moneda{width:34px;height:34px;border-radius:50%;background:conic-gradient(from 200deg,#7dffd6,#18b886,#0b5a4c,#7dffd6);display:grid;place-items:center;box-shadow:0 0 18px rgba(47,224,168,.55),inset 0 0 0 2px rgba(255,255,255,.35);font-size:12px;color:#022;font-weight:800}
+.moneda{width:34px;height:34px;border-radius:50%;box-shadow:0 0 14px rgba(47,224,168,.45)}
+.tjs{position:relative;aspect-ratio:1.586;border-radius:20px;background:#063d35 url(tarjeta-skc.jpg) center/cover no-repeat;color:#fff;padding:20px 22px;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 22px 50px rgba(0,0,0,.45);overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tjs::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 45%,rgba(255,255,255,.12) 50%,transparent 55%);animation:brillo 7s ease-in-out infinite;pointer-events:none}
+@keyframes brillo{0%,100%{transform:translateX(-30%)}50%{transform:translateX(30%)}}
+.tjs .sup{display:flex;justify-content:space-between;align-items:center}.tjs .sup b{font-family:Sora;font-size:17px;letter-spacing:.04em}.tjs .sup img{width:40px;height:40px}
+.tjs .cif{margin-top:auto;font-family:Sora;font-weight:800;font-size:clamp(24px,4.2vw,34px);line-height:1.1}.tjs .cif small{font-size:14px;opacity:.85;margin-left:6px}
+.tjs .inf{display:flex;justify-content:space-between;gap:10px;font-size:12px;opacity:.9;margin-top:8px;letter-spacing:.12em;font-family:ui-monospace,monospace}
+.hcol{display:flex;flex-direction:column;gap:18px}
 .cab nav{margin-left:auto;display:flex;gap:18px;align-items:center}.cab nav a{color:var(--ts);text-decoration:none;font-weight:600;font-size:14px}.cab nav a:hover{color:var(--tx)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:40px;padding:12px 22px;font:600 15px Inter;cursor:pointer;text-decoration:none;min-height:46px;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px)}
@@ -66,8 +73,8 @@ svg.graf text{fill:var(--ts);font-size:11px}
 </head>
 <body>
 <header class="cab"><div class="env">
- <a class="logo" href="#inicio"><span class="moneda">SKC</span>SkyNet Coin</a>
- <nav><a class="ocu" href="#datos">Datos</a><a class="ocu" href="#comprar">Cómo comprar</a><a class="ocu" href="#seguridad">Seguridad</a><a class="ocu" href="#preguntas">Preguntas</a>
+ <a class="logo" href="#inicio"><img class="moneda" src="skc-64.png" alt="SKC">SkyNet Coin</a>
+ <nav><a class="ocu" href="#datos">Datos</a><a class="ocu" href="#mercados">Mercados</a><a class="ocu" href="#comprar">Cómo comprar</a><a class="ocu" href="#seguridad">Seguridad</a><a class="ocu" href="#preguntas">Preguntas</a>
  <button class="btn prim" id="bEntrar" style="min-height:40px;padding:8px 18px">Mi billetera</button></nav>
 </div></header>
 
@@ -80,14 +87,20 @@ svg.graf text{fill:var(--ts);font-size:11px}
    <p>SkyNet Coin (SKC) es una moneda digital con emisión fija de 50 millones. Nadie puede crear más. Su código es público y está verificado.</p>
    <div class="fila" style="margin-top:22px"><a class="btn prim" id="bComprar" target="_blank" rel="noopener">Comprar SKC</a><button class="btn sec" id="bEntrar2">Ver mi billetera</button></div>
   </div>
+  <div class="hcol"><div class="tjs"><div class="sup"><b>SKYNET COIN</b><img src="skc-64.png" alt=""></div><div class="cif">50.000.000<small>SKC emitidas</small></div><div class="inf"><span>POLYGON · ERC-20</span><span>0xD016…8B6C</span></div></div>
   <div class="vid precio">
    <small>Precio de 1 SKC</small>
    <div class="grande" id="pUsd">—</div>
    <div class="ts" style="color:var(--ts)" id="pPol">Consultando la red…</div>
    <div id="pVar" style="margin-top:10px"></div>
    <div id="graf" style="margin-top:14px"></div>
-  </div>
+  </div></div>
  </div>
+
+ <section id="mercados" style="padding:20px 0 30px"><div class="env">
+  <h2>Mercados en vivo</h2><p style="color:var(--ts);margin:6px 0 4px">Dólar en Colombia, bolsas del mundo y criptomonedas, actualizados cada 5 minutos.</p>
+  <div id="zMerc"></div>
+ </div></section>
 
  <section id="datos"><div class="env">
   <h2>Datos en vivo</h2><p class="sub">Tomados directamente de la red Polygon. Cualquiera puede comprobarlos.</p>
@@ -143,6 +156,7 @@ svg.graf text{fill:var(--ts);font-size:11px}
 
 <footer><div class="env">© 2026 SKYNETGENESIS S.A.S. · SkyNet Coin (SKC) · <a href="https://sgusd.skynetgenesis.com">Dólar SkyNet Genesis (SGUSD)</a> · Soporte: <a href="mailto:soporte@skynetgenesis.com">soporte@skynetgenesis.com</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="moneda.js?v=3"></script>
+<script src="moneda.js?v=4"></script>
+<script src="mercados.js?v=1"></script><script>mercadosSkyNet(document.getElementById("zMerc"),{tema:"oscuro"})</script>
 </body>
 </html>

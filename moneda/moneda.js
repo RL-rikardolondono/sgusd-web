@@ -68,8 +68,9 @@ async function pintarBilletera(){const a=CTA,P=D.precio,pu=D.polUsd;
  const fe=await fechas(mios.map(m=>m.b));
  const ico={send:'<svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>',qr:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
  $("#billCont").innerHTML=`
- <div class="vid saldo"><small style="color:var(--ts)">Cuenta conectada · <span class="dir">${esc(a)}</span></small>
-  <div class="grande">${nfa(sk)} SKC</div><div style="color:var(--ts)">${pu?usd(sk*P*pu)+" · ":""}${nfa(pol)} POL disponibles para tarifas${pu?" ("+usd(pol*pu)+")":""}</div>
+ <div class="vid saldo"><div class="tjs" style="max-width:440px;margin-bottom:18px"><div class="sup"><b>SKYNET COIN</b><img src="skc-64.png" alt=""></div><div class="cif">${nfa(sk)}<small>SKC</small></div><div style="font-size:13px;opacity:.9">${pu?"≈ "+usd(sk*P*pu):""}</div><div class="inf"><span>MI BILLETERA</span><span>${esc(corto(a))}</span></div></div>
+  <small style="color:var(--ts)">Cuenta conectada · <span class="dir">${esc(a)}</span></small>
+  <div style="color:var(--ts);margin-top:6px">${nfa(pol)} POL disponibles para tarifas${pu?" ("+usd(pol*pu)+")":""}</div>
   <div class="ops">
    <a class="btn prim" href="${COMPRAR}" target="_blank" rel="noopener">${ico.dn}Comprar SKC</a>
    <a class="btn sec" href="${VENDER}" target="_blank" rel="noopener">${ico.up}Vender SKC</a>
@@ -100,7 +101,7 @@ function enviar(disp){const m=modal(`<h3>Enviar SKC</h3><p style="color:var(--ts
 function recibir(){const m=modal(`<h3>Recibir SKC</h3><p style="color:var(--ts)">Comparta esta dirección. Debe enviarse por la red Polygon.</p><div id="mQr" style="background:#fff;padding:12px;border-radius:12px;width:max-content;margin:12px auto"></div><p class="dir" style="text-align:center">${esc(CTA)}</p><div class="fila"><button class="btn sec" data-cerrar>Cerrar</button><button class="btn prim" id="mCp">Copiar</button></div>`);
  try{new QRCode(m.querySelector("#mQr"),{text:CTA,width:180,height:180})}catch{m.querySelector("#mQr").remove()}
  m.querySelector("#mCp").onclick=()=>navigator.clipboard.writeText(CTA).then(()=>aviso("Dirección copiada"))}
-async function mostrarToken(){try{await window.ethereum.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:SKC,symbol:"SKC",decimals:18}}});aviso("Listo")}catch(e){aviso(e.message||"Cancelado")}}
+async function mostrarToken(){try{await window.ethereum.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:SKC,symbol:"SKC",decimals:18,image:new URL("skc-256.png",location.href).href}}});aviso("Listo")}catch(e){aviso(e.message||"Cancelado")}}
 function volver(){$("#bill").classList.remove("on");$("#pub").classList.remove("off");history.replaceState(null,"",location.pathname);window.scrollTo(0,0)}
 
 // ---------- Inicio ----------

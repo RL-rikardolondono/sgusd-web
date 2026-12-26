@@ -229,7 +229,8 @@ async function inicio(){if(!S.u)return bienvenida();if(S.u&&S.u.rol==="superadmi
  <div class="card"><div class="cabeza"><div><h3 style="margin:0">Su saldo</h3><small class="ts">Últimos movimientos</small></div><span class="chip ok">${ic("shield",'style="width:14px;height:14px"')} Protegido</span></div>${grafico(historia())}</div>
  <div class="card"><div class="cabeza"><h3 style="margin:0">Actividad reciente</h3><button data-ir="actividad">Ver todo</button></div>
   ${S.mov.length?S.mov.slice(0,4).map(filaMov).join(""):'<p class="ts">Aún no tiene movimientos.</p>'}</div>
-</div>`,"inicio");
+ <div class="card"><h3 style="margin:0">Mercados en vivo</h3><small class="ts">Dólar, bolsas del mundo y criptomonedas</small><div id="zMerc"></div></div>
+</div>`,"inicio");merc("zMerc");
  $("#bOjo").onclick=()=>{oculto=!oculto;inicio()};
  $$("[data-a]").forEach(b=>b.onclick=()=>{if(b.dataset.a!=="recibir"&&u.congelada)return aviso("Su billetera está congelada");ir(b.dataset.a)});
 }
@@ -459,6 +460,7 @@ async function superadmin(){if(!admin())return inicio();
  <p class="peq" style="margin-top:10px">${RED.contrato?`<a href="${urlMoneda()}" target="_blank" rel="noopener">Moneda en Polygon: ${esc(RED.contrato.slice(0,10))}…</a>`:sup?`<button class="btn sec" id="bMoneda" style="width:auto">${ic("globe")} Publicar la moneda en Polygon</button>`:""}</p></div>${sup?`<div class="skc incr" id="zSkc"><h2 class="secc">${ic("chart",'style="vertical-align:-4px;color:#B48CF0"')} SkyNet Coin (SKC)</h2><div class="card"><p class="nota" id="skcAv">Leyendo la red Polygon…</p></div></div>`:""}`);
  $("#bSal").onclick=salir;
  if(sup){document.body.classList.add("ancho");$$("[data-salto]").forEach(a=>a.onclick=e=>{e.preventDefault();const z=$(a.getAttribute("href"));if(z)z.scrollIntoView({behavior:"smooth"})});
+  const z0=document.createElement("div");z0.className="merc-sup";z0.innerHTML='<h2 class="secc" id="zMercS">Mercados en vivo</h2><div id="zMercSup"></div>';$(".tablero").after(z0);merc("zMercSup");
   const cx={$,$$,ver,ic,aviso,ocupado,ir,S},z=$("#zSkc"),va=()=>window.skcIncrustar(cx,z);if(window.skcIncrustar)va();else{const t=document.createElement("script");t.src="skc.js?v=5";t.onload=va;t.onerror=()=>{$("#skcAv").textContent="No se pudo cargar SKC"};document.head.appendChild(t)}}
  $("#bConc").onclick=()=>ocupado($("#bConc"),async()=>{const c=await api("/api/admin/conciliar");aviso(c.cuadra?"✓ El libro contable cuadra":"⚠ Descuadre: "+c.errores.join("; "))});
  if($("#bCert"))$("#bCert").onclick=()=>formCert();if($("#bPub"))$("#bPub").onclick=()=>reservaPublica("superadmin");if($("#bLlave"))$("#bLlave").onclick=formLlaveSocios;
@@ -609,6 +611,7 @@ async function polygon(){ver(barra("Mis SGUSD en Polygon","perfil")+`<div class=
  $("#pgRec").onclick=async()=>{const tx=$("#pgTx").value.trim();if(!/^0x[0-9a-fA-F]{64}$/.test(tx))return aviso("Pegue el código completo de la transacción");try{const r=await api("/api/polygon/recibir",{tx});aviso("Acreditados "+f2(r.monto)+" SGUSD");$("#pgTx").value=""}catch(e){aviso(e.message)}};
 }
 function aPanel(){return location.hash==="#skc"&&S.u&&S.u.rol==="superadmin"?skc():superadmin()}
+function merc(id){const el=document.getElementById(id);if(!el)return;const va=()=>window.mercadosSkyNet(el,{tema:"oscuro"});if(window.mercadosSkyNet)va();else{const t=document.createElement("script");t.src="mercados.js?v=1";t.onload=va;document.head.appendChild(t)}}
 function skc(){const cx={$,$$,ver,ic,aviso,ocupado,ir,S};if(window.skcPanel)return window.skcPanel(cx);const t=document.createElement("script");t.src="skc.js?v=5";t.onload=()=>window.skcPanel(cx);t.onerror=()=>aviso("No se pudo abrir el panel SKC");document.head.appendChild(t)}
 Object.assign(PANT,{skc,bienvenida,inicio,actividad,enviar,recibir,perfil,recargar,retirar,notif,registro,superadmin,reserva:reservaPublica,polygon});
 

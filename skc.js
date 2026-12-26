@@ -1,6 +1,7 @@
 // SkyNet Coin · Centro de mando (solo superadministrador). Lee todo directo de Polygon.
 (function(){
 "use strict";
+let $,$$,ver,ic,aviso,ocupado,ir,S;
 const SKC="0xd016f4a69d19a23201f945171ba68530686f8b6c",SAFE="0x149058C1FbA02066366f63D546d08e41e4FF5a31",
  MIA="0x5D89E1FEA409882c820B3AD17DD60Ae3D7176Ac7",PAR="0x40da586f7a351a628200db06b89a9245f6db58f8",
  WPOL="0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",USDCE="0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
@@ -129,8 +130,9 @@ function grafReparto(D){const otros=Math.max(D.total-D.sSafe-D.sMia-D.sPar,0),qu
 
 // ---------- Pantalla ----------
 let D=null,filtro="Todos";
-async function panel(){
- if(!(typeof S!=="undefined"&&S.u&&S.u.rol==="superadmin")){aviso("Solo el superadministrador");return ir("inicio")}
+async function panel(cx){
+ if(cx)({$,$$,ver,ic,aviso,ocupado,ir,S}=cx);
+ if(!(S&&S.u&&S.u.rol==="superadmin")){aviso("Solo el superadministrador");return ir("inicio")}
  estilos();
  ver(`<div class="skc"><div class="tope"><button class="redondo" data-ir="superadmin" aria-label="Volver">${ic("back")}</button><div class="esp"><small class="ts">SkyNet Genesis · solo superadministrador</small><h1>SkyNet Coin · Centro de mando</h1></div></div>
  <div class="card"><h3>Leyendo la red Polygon…</h3><p class="nota" id="skcAv">Preparando. La primera vez tarda un poco más; luego queda guardado en este equipo.</p></div></div>`);

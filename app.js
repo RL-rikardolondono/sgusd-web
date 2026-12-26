@@ -239,14 +239,14 @@ async function refrescar(){try{await cargar()}catch(e){aviso(e.message)}}
 function enviar(pre){pre=pre&&typeof pre==="object"?pre:{};ver(barra(pre.para?"Pagar con QR":"Enviar SGUSD","inicio")+`<div class="cont">
  <button class="btn sec" id="bEsc" style="margin-bottom:12px">${ic("qr")} Pagar con QR (escanear)</button>
  <label for="eb">Correo, celular o código SG- de quien recibe</label><input id="eb" placeholder="ej. persona@correo.com" autocomplete="off" value="${esc(pre.para||"")}">
- <div class="monto"><label for="em" style="margin:0">¿Cuánto quiere enviar?</label><input id="em" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" value="${pre.monto?esc(pre.monto):10}"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)}</div></div>
- <div class="rapidos">${[10,50,100,500].map(n=>`<button data-r="${n}">${n}</button>`).join("")}</div>
+ <div class="monto"><label for="em" style="margin:0">¿Cuánto quiere enviar?</label><input id="em" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" value="${pre.monto?esc(pre.monto):10}"><div class="ts peq">SGUSD · Disponible ${f2(S.u.saldo)} · toque el número para escribir otra cantidad</div></div>
+ <div class="rapidos">${[10,50,100,500].map(n=>`<button data-r="${n}">${n}</button>`).join("")}<button data-r="todo">Todo</button></div>
  <label for="en">Mensaje (opcional)</label><input id="en" maxlength="60" placeholder="Ej. Pago del almuerzo" value="${esc(pre.nota||"")}">
  <div class="card" style="margin-top:14px"><div class="det"><span>Comisión (0,5 %)</span><b class="num" id="ec"></b></div><div class="det"><span>Llega en</span><b>Segundos</b></div><div class="det"><span>Total a descontar</span><b class="num" id="et"></b></div></div>
  <button class="btn" id="bSig">Continuar</button></div>`,"enviar");
  const calc=()=>{const m=Number($("#em").value)||0;$("#ec").textContent=f2(m*COM_ENVIO)+" SGUSD";$("#et").textContent=f2(m*(1+COM_ENVIO))+" SGUSD"};calc();
  $("#bEsc").onclick=escanearQR;
- $("#em").oninput=calc;$$("[data-r]").forEach(b=>b.onclick=()=>{$("#em").value=b.dataset.r;calc()});
+ $("#em").oninput=calc;$("#em").onfocus=e=>e.target.select();$$("[data-r]").forEach(b=>b.onclick=()=>{$("#em").value=b.dataset.r==="todo"?(Math.floor(Number(S.u.saldo)/(1+COM_ENVIO)*100)/100).toFixed(2):b.dataset.r;calc()});
  $("#bSig").onclick=()=>{const para=$("#eb").value.trim(),m=Math.round(Number($("#em").value)*100)/100,nota=$("#en").value.trim();
   if(para.length<5)return aviso("Escriba el correo, celular o código de quien recibe");if(!(m>0))return aviso("Escriba una cantidad válida");
   if(m*(1+COM_ENVIO)>Number(S.u.saldo)+1e-9)return aviso("Saldo insuficiente");

@@ -76,6 +76,18 @@ const WA=()=>window.SimpleWebAuthnBrowser;
 async function conHuella(){const op=await api("/api/huella/opciones",{});return await WA().startAuthentication({optionsJSON:op})}
 // Pide el PIN (o la huella) y llama a hacer({pin}|{huella}). Si el servidor lo rechaza, deja intentar de nuevo.
 function confirmarTexto(){return window.confirm("¿Tiene el visto bueno del abogado? Al encender, las SGUSD de todos los usuarios se crearán en Polygon (red real).")}
+/* Segundo factor: código de 6 dígitos que llega al correo */
+function pedirCodigo(r){return new Promise((ok,no)=>{if(!r||r.paso!=="codigo")return ok(r);
+ const d=document.createElement("div");d.className="velo";
+ d.innerHTML=`<div class="hoja" role="dialog" aria-label="Código de verificación"><div style="text-align:center">${ic("shield",'style="width:30px;height:30px;color:var(--az)"')}<h2 style="margin-top:6px">Código de verificación</h2><p class="ts peq">Le enviamos un código de 6 dígitos a <b>${esc(r.correo||"su correo")}</b>. Vence en 10 minutos.</p></div>
+ <label for="c2f">Código</label><input id="c2f" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:8px">
+ <button class="btn" id="b2f" style="margin-top:14px">Verificar e ingresar</button><button class="btn sec" id="x2f" style="margin-top:8px">Cancelar</button>
+ <p class="ts peq" style="text-align:center;margin-top:10px">¿No llegó? Revise la carpeta de spam o vuelva a ingresar para recibir otro.</p></div>`;
+ document.body.appendChild(d);const i=d.querySelector("#c2f");setTimeout(()=>i.focus(),60);
+ const fin=(e,v)=>{d.remove();e?no(e):ok(v)};
+ const ir=()=>{const b=d.querySelector("#b2f");if(b.disabled)return;return ocupado(b,async()=>{const c=i.value.replace(/\D/g,"");if(c.length!==6)throw new Error("Escriba los 6 dígitos del código");try{fin(null,await api("/api/login/codigo",{reto:r.reto,codigo:c}))}catch(e){if(/venció|Demasiados/.test(e.message))fin(e);else throw e}})};
+ d.querySelector("#b2f").onclick=ir;i.onkeydown=e=>{if(e.key==="Enter")ir()};i.oninput=()=>{if(i.value.replace(/\D/g,"").length===6)ir()};
+ d.querySelector("#x2f").onclick=()=>fin(new Error("Ingreso cancelado"));});}
 function pedirFactor(titulo,hacer){
  let v="";const d=document.createElement("div");d.className="velo";
  d.innerHTML=`<div class="hoja" role="dialog" aria-label="${esc(titulo)}"><div style="text-align:center">${ic("lock",'style="width:30px;height:30px;color:var(--az)"')}<h2 style="margin-top:6px">${esc(titulo)}</h2><p class="ts peq">Escriba su PIN</p></div>
@@ -200,7 +212,7 @@ function bienvenida(){ver(`
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
  api("/api/transparencia").then(t=>{const z=$("#zTransp");if(z)z.innerHTML=(t.respaldada?`<span class="chip ok">Respaldo 1 a 1 · ${t.cobertura}% · según extracto bancario</span>`:`<span class="chip no">Verificación en curso</span>`)+(t.sello?` <span class="ts">Último sello en Polygon: ${esc(fecha(t.sello.fecha))}</span>`:"")+(t.verificar&&t.verificar.enlace?` <a class="chip ok" style="text-decoration:none" href="${esc(t.verificar.enlace)}" target="_blank" rel="noopener">Verificar en Polygon ↗</a>`:"")}).catch(()=>{});
  $("#bSocios").onclick=e=>{e.preventDefault();accesoSocios()};
- const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value});ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():aPanel()});
+ const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await pedirCodigo(await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value}));ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():aPanel()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
   
  montarInstalar();
@@ -428,7 +440,7 @@ function registro(){ver(barra("Crear billetera","bienvenida")+`<div class="cont"
   const cel=$("#rt").value.replace(/[\s-]/g,"");
   if(!/^\d{6}$/.test($("#rq").value))throw new Error("PIN no válido");
   const r=await api("/api/registro",{nombre:$("#rn").value.trim(),email,celular:cel,pais:$("#rp").value,clave,pin:$("#rq").value,acepta:$("#rac").checked});
-  const l=await api("/api/login",{email,clave});ponerToken(l.token);await cargar();
+  const l=await pedirCodigo(await api("/api/login",{email,clave}));ponerToken(l.token);await cargar();
   exito("¡Billetera creada!",r.usuario.codigo,[["Titular",r.usuario.nombre],["Correo",email],["Tipo de usuario",r.usuario.rol==="superadmin"?"Superadministrador":"Usuario"]],r.usuario.rol==="superadmin"?"superadmin":"inicio")});
 }
 

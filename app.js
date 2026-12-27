@@ -18,7 +18,7 @@ const f2=n=>Number(n).toLocaleString("es-CO",{minimumFractionDigits:2,maximumFra
 const cop=n=>"$"+Math.round(n).toLocaleString("es-CO");
 const fecha=s=>{const d=new Date(s);if(isNaN(d))return "";return d.toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"})};
 const ini=n=>String(n||"?").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-const COLS=["#1866B0","#0B508B","#2E86C1","#3D5AFE","#00838F","#5B6FD6"];
+const COLS=["#1866B0","#1e3d26","#2E86C1","#3D5AFE","#00838F","#5B6FD6"];
 const color=s=>COLS[[...String(s||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
 const P={home:"M3 11l9-8 9 8M5 10v10h14V10",send:"M4 12h14M13 6l6 6-6 6",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6",plus:"M12 5v14M5 12h14",bank:"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18",bell:"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",eyeoff:"M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",lock:"M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",back:"M15 5l-7 7 7 7",check:"M5 12l5 5 9-10",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",down:"M17 7L7 17M7 9v8h8",up:"M7 17L17 7M9 7h8v8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",copy:"M9 9h11v11H9zM5 15H4V4h11v1",finger:"M12 11v4M8.5 7.5A5 5 0 0 1 17 11v2M7 11a5 5 0 0 0 0 0v3a7 7 0 0 0 1 3.5M12 3a8 8 0 0 1 8 8v1M4 13v-2a8 8 0 0 1 2-5.3M15 14v1a8 8 0 0 1-1.2 4.2",chev:"M9 6l6 6-6 6",doc:"M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",dl:"M12 4v11M7 10l5 5 5-5M5 20h14"};
 const ic=(n,s="")=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${s}><path d="${P[n]}"/></svg>`;
@@ -215,7 +215,7 @@ function filaMov(m){const s=mas(m);const i={envio:s?"down":"up",deposito:"plus",
 function historia(){let b=Number(S.u.saldo);const h=[b];for(const m of S.mov.slice(0,9)){b-=mas(m)?valorMov(m):-valorMov(m);h.unshift(b)}return h}
 function grafico(h){if(h.length<2)h=[h[0],h[0]];const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;
  const pts=h.map((v,i)=>[i*300/(h.length-1),mx===mn?35:62-(v-mn)/r*54]);const l=pts.map(p=>p.join(",")).join(" ");
- return `<svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="none" aria-label="Evolución del saldo"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A9BE8" stop-opacity=".35"/><stop offset="1" stop-color="#4A9BE8" stop-opacity="0"/></linearGradient></defs><polygon points="0,70 ${l} 300,70" fill="url(#ga)"/><polyline points="${l}" fill="none" stroke="#4A9BE8" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
+ return `<svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="none" aria-label="Evolución del saldo"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb27a" stop-opacity=".35"/><stop offset="1" stop-color="#7fb27a" stop-opacity="0"/></linearGradient></defs><polygon points="0,70 ${l} 300,70" fill="url(#ga)"/><polyline points="${l}" fill="none" stroke="#7fb27a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 const pendientes=()=>S.sol.filter(s=>s.estado==="pendiente");
 async function inicio(){if(!S.u)return bienvenida();if(S.u&&S.u.rol==="superadmin")return superadmin();const u=S.u,saldo=Number(u.saldo),ret=Number(u.retenido||0),pend=pendientes();ver(`
 <div class="top">${av(u.nombre)}<div class="esp"><small class="ts">Bienvenido</small><br><b>${esc(u.nombre.split(" ")[0])}</b><br><small class="ts" style="font-size:12px">Cuenta activa: ${esc(u.email)}${u.rol!=="usuario"?" · "+(u.rol==="superadmin"?"Superadministrador":"Cajero"):""}</small></div>
@@ -272,7 +272,7 @@ function recibir(){if(S.u&&S.u.rol==="superadmin")return superadmin();const u=S.
  <label for="cqm">Valor a cobrar (SGUSD)</label><input id="cqm" class="num" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0,00">
  <label for="cqn">Concepto (opcional)</label><input id="cqn" maxlength="40" placeholder="Ej. Almuerzo">
  <button class="btn" id="bCobrar" style="margin-top:10px">${ic("qr")} Generar código de cobro</button></div></div>`,"recibir");
- try{new QRCode($("#qr"),{text:"sgusd:"+u.codigo,width:190,height:190,colorDark:"#0B508B"})}catch(e){$("#qr").textContent="Código QR no disponible"}
+ try{new QRCode($("#qr"),{text:"sgusd:"+u.codigo,width:190,height:190,colorDark:"#1e3d26"})}catch(e){$("#qr").textContent="Código QR no disponible"}
  $("#bCop").onclick=async()=>{try{await navigator.clipboard.writeText(u.codigo);aviso("Código copiado")}catch(e){aviso("Copie el código: "+u.codigo)}};
  $("#bCobrar").onclick=()=>{const m=Math.round(Number($("#cqm").value)*100)/100;if(!(m>0))return aviso("Escriba el valor a cobrar");cobrarQR(m,$("#cqn").value.trim())};
  $("#bCom").onclick=async()=>{try{await navigator.share({title:"Mi código SGUSD",text:"Envíeme SGUSD a mi código "+u.codigo})}catch(e){aviso("Comparta su código: "+u.codigo)}};
@@ -285,7 +285,7 @@ function cobrarQR(m,n){const u=S.u,desde=Date.now()-5000;ver(barra("Cobrar con Q
  <p class="ts">Muéstrele este código al cliente</p><p style="font-size:34px;font-weight:800;margin:6px 0" class="num">${f2(m)} <small style="font-size:16px">SGUSD</small></p>${n?`<p class="ts">${esc(n)}</p>`:""}
  <div id="qrc" style="display:inline-block;padding:14px;background:#fff;border-radius:18px;border:1px solid var(--bd)"></div>
  <p class="ts peq" id="cqEst" style="margin-top:12px">Esperando el pago…</p></div></div>`,"recibir");
- try{new QRCode($("#qrc"),{text:textoCobro(u.codigo,m,n),width:220,height:220,colorDark:"#0B508B"})}catch(e){$("#qrc").textContent="Código QR no disponible"}
+ try{new QRCode($("#qrc"),{text:textoCobro(u.codigo,m,n),width:220,height:220,colorDark:"#1e3d26"})}catch(e){$("#qrc").textContent="Código QR no disponible"}
  const mirar=async()=>{if(!$("#cqEst"))return;try{const r=await api("/api/movimientos");const p=(r.movimientos||[]).find(x=>x.entrada&&x.tipo!=="recarga"&&Math.abs(Number(x.monto)-m)<0.005&&new Date(x.fecha).getTime()>=desde);
   if(p){await refrescar();exito("¡Pago recibido!",`${f2(m)} SGUSD`,[["De",p.de||"—"],["Concepto",p.nota||n||"—"],["Nº de operación",p.codigo]],"inicio");return}}catch(e){}
   setTimeout(mirar,4000)};setTimeout(mirar,4000);

@@ -131,7 +131,7 @@ function bienvenida(){ver(`
  <div class="aviso-top"><div class="envol">${ic("shield")} SKYNETGENESIS S.A.S. · NIT 902115017-1 · Colombia</div></div>
  <header class="bcab"><div class="envol">
   <div class="logo">${LOGO}<span class="mlogo">SGUSD<small>Dólar SkyNet Genesis</small></span></div>
-  <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a></nav>
+  <nav class="bmenu"><a href="#sProd">Productos</a><a href="#sComo">Cómo funciona</a><a href="#sSeg">Seguridad</a><a href="#sAyuda">Ayuda</a><a class="bext" href="https://skc.skynetgenesis.com">SkyNet Coin</a><a class="bext" href="https://mercados.skynetgenesis.com">Mercados</a></nav>
   <div class="bacc"><button id="bInst" class="bl" style="display:none">${ic("dl")} Instalar</button><button class="bp" data-ir="registro">Crear billetera</button></div>
  </div></header>
 

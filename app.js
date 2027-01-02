@@ -139,7 +139,7 @@ function bienvenida(){ver(`
   <div class="btexto">
    <div class="bceja">Billetera digital en dólares</div>
    <h1>Su billetera digital <b>en dólares.</b></h1>
-   <p>Guarde, envíe y reciba dólares digitales (SGUSD), respaldados 1 a 1, desde el celular o el computador. Cada operación se confirma con su PIN o su huella y queda sellada en la red Polygon.</p>
+   <p>Guarde, envíe y reciba dólares digitales (SGUSD) desde el celular o el computador. Cada operación se confirma con su PIN o su huella y queda sellada en la red Polygon.</p>
    <div class="bbtns"><button class="btn" data-ir="registro">Crear mi billetera gratis</button><a class="btn sec" href="#sComo">Ver cómo funciona</a></div>
    <ul class="bchecks"><li>${ic("check")} Sin cuota de manejo</li><li>${ic("check")} Recargue con PSE, Nequi o tarjeta</li><li>${ic("check")} Atención personalizada</li></ul>
   </div>
@@ -210,7 +210,7 @@ function bienvenida(){ver(`
 </div>`);
  document.body.classList.add("ancho");
  $$('.banco a[href^="#s"],.banco a[href="#zonaIngreso"]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
- api("/api/transparencia").then(t=>{const z=$("#zTransp");if(z)z.innerHTML=(t.respaldada?`<span class="chip ok">Respaldo 1 a 1 · ${t.cobertura}% · según extracto bancario</span>`:`<span class="chip no">Verificación en curso</span>`)+(t.sello?` <span class="ts">Último sello en Polygon: ${esc(fecha(t.sello.fecha))}</span>`:"")+(t.verificar&&t.verificar.enlace?` <a class="chip ok" style="text-decoration:none" href="${esc(t.verificar.enlace)}" target="_blank" rel="noopener">Verificar en Polygon ↗</a>`:"")}).catch(()=>{});
+ api("/api/transparencia").then(t=>{const z=$("#zTransp");if(z)z.innerHTML=(t.respaldada?"":`<span class="chip no">Verificación en curso</span>`)+(t.sello?` <span class="ts">Último sello en Polygon: ${esc(fecha(t.sello.fecha))}</span>`:"")+(t.verificar&&t.verificar.enlace?` <a class="chip ok" style="text-decoration:none" href="${esc(t.verificar.enlace)}" target="_blank" rel="noopener">Verificar en Polygon ↗</a>`:"")}).catch(()=>{});
  $("#bSocios").onclick=e=>{e.preventDefault();accesoSocios()};
  const entrar=()=>ocupado($("#bEntrar"),async()=>{const r=await pedirCodigo(await api("/api/login",{email:$("#lc").value.trim(),clave:$("#lk").value}));ponerToken(r.token);await cargar();r.usuario.rol==="usuario"?inicio():aPanel()});
  $("#bEntrar").onclick=entrar;$("#lk").onkeydown=e=>{if(e.key==="Enter")entrar()};
